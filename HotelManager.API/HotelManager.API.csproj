@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\HotelManager.Business\HotelManager.Business.csproj" />
+    <ProjectReference Include="..\HotelManager.Data\HotelManager.Data.csproj" />
+    <ProjectReference Include="..\HotelManager.Domain\HotelManager.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

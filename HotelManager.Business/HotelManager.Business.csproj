@@ -139,10 +139,6 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\HotelManager.Data\HotelManager.Data.csproj">
-      <Project>{a499b708-bc3c-4224-9a4d-01c9e2e3f670}</Project>
-      <Name>HotelManager.Data</Name>
-    </ProjectReference>
     <ProjectReference Include="..\HotelManager.Domain\HotelManager.Domain.csproj">
       <Project>{c78e3751-03ed-458c-8ad4-66899b65945c}</Project>
       <Name>HotelManager.Domain</Name>

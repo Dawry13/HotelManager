@@ -18,6 +18,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelManager.Web", "HotelMa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelManager.API", "HotelManager.API\HotelManager.API.csproj", "{F7B16891-C2AC-449A-B643-D90F47C68639}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelManager.Tests", "HotelManager.Tests\HotelManager.Tests.csproj", "{D0CA70F2-BA90-4ECE-BBAD-38ECC825316C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -44,6 +46,10 @@ Global
 		{F7B16891-C2AC-449A-B643-D90F47C68639}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F7B16891-C2AC-449A-B643-D90F47C68639}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F7B16891-C2AC-449A-B643-D90F47C68639}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D0CA70F2-BA90-4ECE-BBAD-38ECC825316C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D0CA70F2-BA90-4ECE-BBAD-38ECC825316C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D0CA70F2-BA90-4ECE-BBAD-38ECC825316C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D0CA70F2-BA90-4ECE-BBAD-38ECC825316C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

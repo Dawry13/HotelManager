@@ -6,7 +6,7 @@ using HotelManager.Business.Dtos;
 using HotelManager.Business.Exceptions;
 using HotelManager.Business.Interfaces;
 using HotelManager.Business.Seguridad;
-using HotelManager.Data.Interfaces;
+using HotelManager.Domain.Repositorios;
 using HotelManager.Domain.Entities;
 using HotelManager.Domain.Enums;
 

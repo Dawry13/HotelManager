@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using HotelManager.Domain.Entities;
 using HotelManager.Domain.Enums;
 
-namespace HotelManager.Data.Interfaces
+namespace HotelManager.Domain.Repositorios
 {
     public interface INotificacionRepository : IBaseRepository<Notificacion>
     {

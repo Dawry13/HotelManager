@@ -1,19 +1,21 @@
 using HotelManager.API.Extensions;
 using HotelManager.API.Middleware;
 using HotelManager.Business;
+using HotelManager.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Controllers, Swagger, CORS y ProblemDetails (ver Extensions/ServiceCollectionExtensions.cs)
 builder.Services.AddApiServices(builder.Configuration);
-builder.Services.AddHotelManager();
+builder.Services.AddHotelManager();     // casos de uso (dependen solo de los puertos del dominio)
+builder.Services.AddPersistenciaSql();  // adaptador SQL Server que implementa esos puertos
 
 var app = builder.Build();
 
 // Verifica/crea la base de datos al arrancar
 try
 {
-    var acciones = DependencyInjection.InicializarBaseDatos();
+    var acciones = ConfiguracionPersistencia.InicializarBaseDatos();
     foreach (var accion in acciones)
         app.Logger.LogInformation("BD: {Accion}", accion);
 }

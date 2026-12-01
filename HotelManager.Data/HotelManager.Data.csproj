@@ -36,6 +36,9 @@
     <StartupObject />
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=8.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.8.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
@@ -50,18 +53,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ConfiguracionPersistencia.cs" />
     <Compile Include="Base\BaseRepository.cs" />
     <Compile Include="Base\Conexion.cs" />
     <Compile Include="Base\InicializadorBaseDatos.cs" />
-    <Compile Include="Interfaces\IBaseRepository.cs" />
-    <Compile Include="Interfaces\IHabitacionRepository.cs" />
-    <Compile Include="Interfaces\IHistorialReservaRepository.cs" />
-    <Compile Include="Interfaces\IHotelRepository.cs" />
-    <Compile Include="Interfaces\IHuespedRepository.cs" />
-    <Compile Include="Interfaces\INotificacionRepository.cs" />
-    <Compile Include="Interfaces\IPisoRepository.cs" />
-    <Compile Include="Interfaces\IReservaRepository.cs" />
-    <Compile Include="Interfaces\ITarifaRepository.cs" />
     <Compile Include="Repositories\HabitacionRepository.cs" />
     <Compile Include="Repositories\HistorialReservaRepository.cs" />
     <Compile Include="Repositories\HotelRepository.cs" />
@@ -70,11 +65,8 @@
     <Compile Include="Repositories\PisoRepository.cs" />
     <Compile Include="Repositories\ReservaRepository.cs" />
     <Compile Include="Repositories\TarifaRepository.cs" />
-    <Compile Include="Interfaces\IBloqueRepository.cs" />
-    <Compile Include="Interfaces\ITipoHabitacionRepository.cs" />
     <Compile Include="Repositories\BloqueRepository.cs" />
     <Compile Include="Repositories\TipoHabitacionRepository.cs" />
-    <Compile Include="Interfaces\IUsuarioRepository.cs" />
     <Compile Include="Repositories\UsuarioRepository.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -98,6 +90,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
     <!-- Scripts de la base de datos: se incrustan en la dll para que InicializadorBaseDatos los ejecute. -->

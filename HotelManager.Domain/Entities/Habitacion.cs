@@ -18,6 +18,12 @@ namespace HotelManager.Domain.Entities
         public int? IdTipoHabitacion { get; set; }
         /// <summary>Caracteristicas separadas por ';' (Aire acondicionado;TV;Balcon).</summary>
         public string Caracteristicas { get; set; }
+
+        /// <summary>RN-007: solo una habitacion disponible acepta reservas.</summary>
+        public bool EsReservable => Estado == EstadoHabitacion.Disponible;
+
+        /// <summary>RN-011: entre 1 huesped y la capacidad de la habitacion.</summary>
+        public bool PuedeAlojar(int huespedes) => huespedes > 0 && huespedes <= Capacidad;
     }
 }
 

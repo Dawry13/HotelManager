@@ -1,0 +1,58 @@
+Serie de pruebas para C:\Users\DAWRY13\Desktop\HotelManagerSolution\HotelManager.Tests\bin\Debug\net472\HotelManager.Tests.dll (.NETFramework,Version=v4.7.2)
+Versión 17.12.0 (x64) de VSTest
+
+Iniciando la ejecución de pruebas, espere...
+1 archivos de prueba en total coincidieron con el patrón especificado.
+  Correctas Salida_igual_o_anterior_a_la_entrada_se_rechaza [104 ms]
+  Correctas Reserva_en_fecha_pasada_se_rechaza [< 1 ms]
+  Correctas Reserva_que_empieza_hoy_es_valida_y_cuenta_noches [1 ms]
+  Correctas Ignora_la_hora_del_dia [2 ms]
+  Correctas Cruce parcial [2 ms]
+  Correctas Una contiene a la otra [< 1 ms]
+  Correctas Salida el mismo dia que la otra entrada [< 1 ms]
+  Correctas Entrada el mismo dia que la otra salida [< 1 ms]
+  Correctas Separadas [< 1 ms]
+  Correctas Sin_tarifas_cobra_la_tarifa_base_por_noche [121 ms]
+  Correctas Tarifa_de_temporada_solo_aplica_a_sus_noches [8 ms]
+  Correctas RN013_si_varias_tarifas_aplican_gana_la_mas_reciente [< 1 ms]
+  Correctas La_noche_de_salida_no_se_cobra [< 1 ms]
+  Correctas Crear_reserva_valida_calcula_costo_y_queda_en_el_estado_pedido [12 ms]
+  Correctas RN011_no_admite_mas_huespedes_que_la_capacidad [< 1 ms]
+  Correctas RN011_no_admite_cero_huespedes [< 1 ms]
+  Correctas RN007_no_se_reserva_una_habitacion_no_disponible (Mantenimiento) [< 1 ms]
+  Correctas RN007_no_se_reserva_una_habitacion_no_disponible (FueraDeServicio) [< 1 ms]
+  Correctas RN007_no_se_reserva_una_habitacion_no_disponible (Inactiva) [< 1 ms]
+  Correctas No_se_reserva_una_habitacion_sin_precio [< 1 ms]
+  Correctas RN010_rechaza_solapamiento_con_reserva_activa [1 ms]
+  Correctas RN012_reservas_canceladas_o_finalizadas_no_bloquean (Cancelada) [4 ms]
+  Correctas RN012_reservas_canceladas_o_finalizadas_no_bloquean (Finalizada) [< 1 ms]
+  Correctas Reservas_de_otra_habitacion_no_bloquean [< 1 ms]
+  Correctas Una_reserva_nueva_solo_puede_nacer_pendiente_o_confirmada [< 1 ms]
+  Correctas Confirmar_solo_desde_pendiente [1 ms]
+  Correctas Cancelar_dos_veces_se_rechaza [< 1 ms]
+  Correctas No_permite_finalizar_una_reserva_que_no_ha_comenzado [< 1 ms]
+  Correctas Finaliza_una_reserva_confirmada_ya_comenzada [< 1 ms]
+  Correctas No_permite_finalizar_una_reserva_pendiente [< 1 ms]
+  Correctas Modificar_recalcula_costo_y_no_choca_consigo_misma [< 1 ms]
+  Correctas Modificar_una_reserva_cancelada_se_rechaza [< 1 ms]
+  Correctas Una_modificacion_rechazada_no_altera_la_reserva [< 1 ms]
+  Correctas Domain_no_referencia_otros_proyectos_ni_ADO_NET [135 ms]
+  Correctas Business_no_referencia_HotelManager_Data [1 ms]
+  Correctas Los_puertos_de_repositorio_viven_en_el_dominio [< 1 ms]
+  Correctas Reserva_exitosa_se_guarda_confirmada_con_su_costo_y_se_notifica [332 ms]
+  Correctas Reserva_rechazada_por_solapamiento_no_se_guarda_ni_se_notifica [1 ms]
+  Correctas Reservar_tras_una_cancelacion_libera_la_habitacion [1 ms]
+  Correctas Salida_el_mismo_dia_que_otra_entrada_se_permite [< 1 ms]
+  Correctas Solicitud_del_huesped_queda_pendiente_sin_correo_hasta_confirmarla [16 ms]
+  Correctas Rechaza_fechas_pasadas_segun_el_reloj_inyectado [< 1 ms]
+  Correctas Rechaza_huesped_no_registrado [< 1 ms]
+  Correctas Rechaza_exceso_de_capacidad [< 1 ms]
+  Correctas Modificar_persiste_el_cambio_y_notifica [3 ms]
+  Correctas Finalizar_depende_del_reloj_y_no_de_la_fecha_real [1 ms]
+  Correctas Un_fallo_de_correo_no_impide_la_reserva [16 ms]
+  Correctas Listar_activas_excluye_canceladas_y_terminadas [259 ms]
+
+La serie de pruebas se ejecutó correctamente.
+Pruebas totales: 48
+     Correcto: 48
+ Tiempo total: 15.7956 Segundos

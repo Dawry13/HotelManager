@@ -4,8 +4,11 @@ using System.Linq;
 using HotelManager.Business.Dtos;
 using HotelManager.Business.Exceptions;
 using HotelManager.Business.Interfaces;
-using HotelManager.Data.Interfaces;
+using HotelManager.Domain.Repositorios;
+using HotelManager.Domain.Entities;
 using HotelManager.Domain.Enums;
+using HotelManager.Domain.Tiempo;
+using HotelManager.Domain.ValueObjects;
 
 namespace HotelManager.Business.Services
 {
@@ -16,19 +19,22 @@ namespace HotelManager.Business.Services
         private readonly IReservaRepository _reservaRepository;
         private readonly ITarifaService _tarifaService;
         private readonly IHotelRepository _hotelRepository;
+        private readonly IReloj _reloj;
 
         public DisponibilidadService(
             IHabitacionRepository habitacionRepository,
             IPisoRepository pisoRepository,
             IReservaRepository reservaRepository,
             ITarifaService tarifaService,
-            IHotelRepository hotelRepository)
+            IHotelRepository hotelRepository,
+            IReloj reloj)
         {
             _habitacionRepository = habitacionRepository;
             _pisoRepository = pisoRepository;
             _reservaRepository = reservaRepository;
             _tarifaService = tarifaService;
             _hotelRepository = hotelRepository;
+            _reloj = reloj;
         }
 
        
@@ -42,7 +48,7 @@ namespace HotelManager.Business.Services
 
             if (salida <= entrada)
                 throw new BusinessException("La fecha de salida debe ser posterior a la fecha de entrada.");      
-            if (entrada < DateTime.Today)
+            if (entrada < _reloj.Hoy.Date)
                 throw new BusinessException("No se permiten consultas para fechas anteriores a hoy.");
             if (request.CantidadHuespedes <= 0)
                 throw new BusinessException("La cantidad de huéspedes debe ser mayor que cero.");
@@ -53,7 +59,8 @@ namespace HotelManager.Business.Services
 
             var pisos = _pisoRepository.GetAll().ToDictionary(p => p.IdPiso);
             var hotelesActivos = new HashSet<int>(_hotelRepository.GetAll().Where(x => x.Estado).Select(x => x.IdHotel));
-            var noches = (salida - entrada).Days;
+            var estadia = new Estadia(entrada, salida);
+            var noches = estadia.Noches;
             var resultado = new List<HabitacionDisponibleDto>();
 
             foreach (var h in habitaciones)
@@ -62,7 +69,9 @@ namespace HotelManager.Business.Services
                 if (h.Capacidad < request.CantidadHuespedes) continue;                      
                 if (!pisos.ContainsKey(h.IdPiso) || !pisos[h.IdPiso].Estado) continue;
                 if (!hotelesActivos.Contains(pisos[h.IdPiso].IdHotel)) continue;          // hotel inactivo
-                if (_reservaRepository.ExisteSolapamiento(h.IdHabitacion, entrada, salida, null)) continue; 
+                // RN-010/RN-012: la decision la toma el dominio; el repositorio solo trae las candidatas.
+                if (Reserva.HaySolapamiento(h.IdHabitacion, estadia,
+                        _reservaRepository.GetVigentesPorHabitacion(h.IdHabitacion, entrada))) continue;
 
                 var costo = _tarifaService.CalcularCostoTotal(h.IdHabitacion, entrada, salida);
 

@@ -3,28 +3,31 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using HotelManager.Data.Base;
-using HotelManager.Data.Interfaces;
+using HotelManager.Domain.Repositorios;
 using HotelManager.Domain.Entities;
 using HotelManager.Domain.Enums;
 
 namespace HotelManager.Data.Repositories
 {
+    /// <summary>
+    /// Adaptador SQL Server del puerto <see cref="IReservaRepository"/> (definido en el dominio).
+    /// Es el unico lugar que conoce la tabla "reservas", sus columnas y la representacion
+    /// textual del estado ('pendiente', 'confirmada', ...). El esquema no cambia.
+    /// </summary>
     public class ReservaRepository : BaseRepository<Reserva>, IReservaRepository
     {
         protected override string TableName => "reservas";
         protected override string KeyColumn => "id_reserva";
 
-        protected override Reserva Map(IDataRecord r) => new Reserva
-        {
-            IdReserva = (int)r["id_reserva"],
-            Entrada = (DateTime)r["fecha_entrada"],
-            Salida = (DateTime)r["fecha_salida"],
-            Huespedes = (int)r["cantidad_huespedes"],
-            CostoTotal = (decimal)r["costo_total"],
-            Estado = ParseEstado((string)r["estado"]),
-            IdHabitacion = (int)r["id_habitacion"],
-            IdHuesped = (int)r["id_huesped"]
-        };
+        protected override Reserva Map(IDataRecord r) => Reserva.Reconstituir(
+            idReserva: (int)r["id_reserva"],
+            idHabitacion: (int)r["id_habitacion"],
+            idHuesped: (int)r["id_huesped"],
+            entrada: (DateTime)r["fecha_entrada"],
+            salida: (DateTime)r["fecha_salida"],
+            huespedes: (int)r["cantidad_huespedes"],
+            costoTotal: (decimal)r["costo_total"],
+            estado: ParseEstado((string)r["estado"]));
 
         private static EstadoReserva ParseEstado(string texto)
             => (EstadoReserva)Enum.Parse(typeof(EstadoReserva), texto, true);
@@ -60,8 +63,15 @@ namespace HotelManager.Data.Repositories
                 new SqlParameter("@hu", e.IdHuesped),
                 new SqlParameter("@id", e.IdReserva)) > 0;
 
-        // RN-010 y RN-012: solo bloquean las reservas activas (misma regla que el trigger).
-        // Una salida el mismo día que otra entrada NO cuenta como solapamiento.
+        // Filtro de rendimiento: trae solo las reservas que aun no terminan en esa fecha.
+        // La decision de si bloquean o no (estado activo + cruce de noches) la toma el dominio.
+        public IEnumerable<Reserva> GetVigentesPorHabitacion(int idHabitacion, DateTime desde)
+            => Query("SELECT * FROM reservas WHERE id_habitacion=@h AND fecha_salida > @d",
+                     new SqlParameter("@h", idHabitacion),
+                     new SqlParameter("@d", desde.Date));
+
+        // Ya no forma parte del puerto: la regla vive en Reserva.HaySolapamiento.
+        // Se conserva por compatibilidad (misma condicion que el trigger tr_reservas_validaciones).
         public bool ExisteSolapamiento(int idHabitacion, DateTime entrada, DateTime salida, int? excluirIdReserva)
             => Convert.ToInt32(Scalar(
                 @"SELECT COUNT(1) FROM reservas
@@ -74,7 +84,6 @@ namespace HotelManager.Data.Repositories
                 new SqlParameter("@sa", salida.Date),
                 new SqlParameter("@x", SqlDbType.Int) { Value = DbVal(excluirIdReserva) })) > 0;
 
-        // Se conserva por compatibilidad con código que ya lo llame; delega en ExisteSolapamiento.
         public bool HaySolapamiento(int idHabitacion, DateTime entrada, DateTime salida, int? excluirIdReserva = null)
             => ExisteSolapamiento(idHabitacion, entrada, salida, excluirIdReserva);
 

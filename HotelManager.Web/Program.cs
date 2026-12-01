@@ -5,6 +5,7 @@ using System.Linq;
 using System.Web.Mvc;
 using System.Web.Routing;
 using HotelManager.Business;
+using HotelManager.Data;
 using HotelManager.Business.Dtos;
 using HotelManager.Business.Interfaces;
 using HotelManager.Domain.Enums;
@@ -49,7 +50,7 @@ namespace HotelManager.Web
         {
             try
             {
-                foreach (var accion in DependencyInjection.InicializarBaseDatos())
+                foreach (var accion in ConfiguracionPersistencia.InicializarBaseDatos())
                     Trace.TraceInformation("HotelManagerDB: " + accion);
             }
             catch (Exception ex)
@@ -63,7 +64,8 @@ namespace HotelManager.Web
         private static IServiceProvider ConfigurarServicios()
         {
             var services = new ServiceCollection();
-            services.AddHotelManager();
+            services.AddHotelManager();     // casos de uso (solo conocen los puertos del dominio)
+            services.AddPersistenciaSql();  // adaptador SQL Server que implementa esos puertos
 
             var controladores = typeof(Program).Assembly.GetTypes()
                 .Where(t => typeof(IController).IsAssignableFrom(t) && !t.IsAbstract);

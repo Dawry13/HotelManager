@@ -4,7 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using HotelManager.Data.Base;
-using HotelManager.Data.Interfaces;
+using HotelManager.Domain.Repositorios;
 using HotelManager.Domain.Entities;
 
 namespace HotelManager.Data.Repositories

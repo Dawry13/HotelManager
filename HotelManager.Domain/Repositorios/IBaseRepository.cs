@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace HotelManager.Data.Interfaces
+namespace HotelManager.Domain.Repositorios
 {
     public interface IBaseRepository<T> where T : class
     {

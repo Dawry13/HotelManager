@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using HotelManager.Data.Interfaces;
+using HotelManager.Domain.Repositorios;
 
 namespace HotelManager.Data.Base
 {

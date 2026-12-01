@@ -1,6 +1,6 @@
 using HotelManager.Domain.Entities;
 
-namespace HotelManager.Data.Interfaces
+namespace HotelManager.Domain.Repositorios
 {
     public interface IHotelRepository : IBaseRepository<Hotel>
     {

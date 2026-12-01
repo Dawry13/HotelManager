@@ -1,0 +1,6 @@
+  HotelManager.API -> C:\Users\DAWRY13\Desktop\HotelManagerSolution\HotelManager.API\bin\Debug\net8.0\HotelManager.API.dll
+  HotelManager.Business -> C:\Users\DAWRY13\Desktop\HotelManagerSolution\HotelManager.Business\bin\Debug\HotelManager.Business.dll
+  HotelManager.Data -> C:\Users\DAWRY13\Desktop\HotelManagerSolution\HotelManager.Data\bin\Debug\HotelManager.Data.dll
+  HotelManager.Domain -> C:\Users\DAWRY13\Desktop\HotelManagerSolution\HotelManager.Domain\bin\Debug\HotelManager.Domain.dll
+  HotelManager.Tests -> C:\Users\DAWRY13\Desktop\HotelManagerSolution\HotelManager.Tests\bin\Debug\net472\HotelManager.Tests.dll
+  HotelManager.Web -> C:\Users\DAWRY13\Desktop\HotelManagerSolution\HotelManager.Web\bin\HotelManager.Web.dll

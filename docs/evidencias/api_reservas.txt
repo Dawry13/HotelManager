@@ -1,0 +1,35 @@
+### 1) Reserva EXITOSA (POST /api/reservas/solicitudes) - habitacion 7, 2027-03-10 a 2027-03-13, 2 huespedes
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Location: http://localhost:5180/api/reservas/11
+Transfer-Encoding: chunked
+
+{"id":11,"huespedId":1,"habitacionId":7,"fechaEntrada":"2027-03-10T00:00:00","fechaSalida":"2027-03-13T00:00:00","cantidadHuespedes":2,"costoTotal":13500.00,"estado":"Pendiente"}
+
+
+### 2) Reserva RECHAZADA por regla de negocio RN-010 (solapamiento) - misma habitacion, 2027-03-12 a 2027-03-15
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+
+{"status":400,"title":"La habitaci\u00F3n ya tiene una reserva activa en esas fechas."}
+
+
+### 3) Reserva RECHAZADA por regla de negocio RN-011 (capacidad 4, se piden 5)
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+Transfer-Encoding: chunked
+
+{"status":400,"title":"La cantidad de hu\u00E9spedes excede la capacidad de la habitaci\u00F3n."}
+
+
+### 4) Verificacion en SQL Server (esquema sin cambios): fila guardada por el adaptador y fila escrita por el trigger tr_reservas_historial
+id_reserva id_habitacion id_huesped fecha_entrada fecha_salida cantidad_huespedes costo_total estado
+---------- ------------- ---------- ------------- ------------ ------------------ ----------- ------
+11 7 1 2027-03-10 2027-03-13 2 13500.00 pendiente
+id_reserva accion estado_anterior estado_nuevo
+---------- ------ --------------- ------------
+11 creacion NULL pendiente
+reservas_solapadas_rechazadas
+-----------------------------
+0

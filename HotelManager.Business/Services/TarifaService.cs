@@ -4,8 +4,10 @@ using System.Linq;
 using HotelManager.Business.Dtos;
 using HotelManager.Business.Exceptions;
 using HotelManager.Business.Interfaces;
-using HotelManager.Data.Interfaces;
+using HotelManager.Domain.Repositorios;
 using HotelManager.Domain.Entities;
+using HotelManager.Domain.Servicios;
+using HotelManager.Domain.ValueObjects;
 
 namespace HotelManager.Business.Services
 {
@@ -35,11 +37,15 @@ namespace HotelManager.Business.Services
             if (salida.Date <= entrada.Date)
                 throw new BusinessException("La fecha de salida debe ser posterior a la de entrada.");
 
-            decimal total = 0m;
-            for (var noche = entrada.Date; noche < salida.Date; noche = noche.AddDays(1))
-                total += ObtenerTarifaAplicable(idHabitacion, noche);
+            var habitacion = _habitacionRepository.GetById(idHabitacion);
+            if (habitacion == null)
+                throw new BusinessException("La habitación no existe.");
 
-            return total;
+            // Misma regla que usa la reserva (RN-013), centralizada en el dominio.
+            return CalculadoraCosto.Calcular(
+                new Estadia(entrada, salida),
+                habitacion.Tarifa,
+                _tarifaRepository.GetByHabitacion(idHabitacion));
         }
 
         public IEnumerable<TarifaDto> Listar()

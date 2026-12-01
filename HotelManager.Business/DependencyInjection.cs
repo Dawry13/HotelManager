@@ -1,61 +1,32 @@
 ﻿using System;
 using Microsoft.Extensions.DependencyInjection;
 
-
-using HotelManager.Data.Base;
-using HotelManager.Data.Interfaces;
-using HotelManager.Data.Repositories;
-
-
 using HotelManager.Business.Interfaces;
 using HotelManager.Business.Services;
+using HotelManager.Domain.Tiempo;
 
 namespace HotelManager.Business
 {
+    /// <summary>
+    /// Registro de la capa de negocio. Ya NO registra repositorios ni conoce HotelManager.Data:
+    /// los casos de uso dependen de los puertos del dominio (HotelManager.Domain.Repositorios)
+    /// y la raiz de composicion (Web / API) elige la implementacion, p. ej. AddPersistenciaSql().
+    /// </summary>
     public static class DependencyInjection
     {
-        
         public static IServiceCollection AddHotelManager(this IServiceCollection services)
         {
             if (services == null) throw new ArgumentNullException(nameof(services));
 
-            services.AddRepositories();
             services.AddBusinessServices();
 
             return services;
         }
 
-        /// <summary>
-        /// Verifica la base de datos HotelManagerDB al iniciar: la adjunta si sus archivos existen
-        /// pero no esta registrada, o la crea con los scripts de HotelManager.Data/Database.
-        /// Devuelve las acciones realizadas (vacio si ya estaba lista).
-        /// </summary>
-        public static System.Collections.Generic.IList<string> InicializarBaseDatos()
-        {
-            return InicializadorBaseDatos.Inicializar();
-        }
-
-       
-        private static IServiceCollection AddRepositories(this IServiceCollection services)
-        {
-            services.AddScoped<IHotelRepository, HotelRepository>();
-            services.AddScoped<IPisoRepository, PisoRepository>();
-            services.AddScoped<IHabitacionRepository, HabitacionRepository>();
-            services.AddScoped<IHuespedRepository, HuespedRepository>();
-            services.AddScoped<IReservaRepository, ReservaRepository>();
-            services.AddScoped<INotificacionRepository, NotificacionRepository>();
-            services.AddScoped<ITarifaRepository, TarifaRepository>();
-            services.AddScoped<IHistorialReservaRepository, HistorialReservaRepository>();
-            services.AddScoped<IBloqueRepository, BloqueRepository>();
-            services.AddScoped<ITipoHabitacionRepository, TipoHabitacionRepository>();
-            services.AddScoped<IUsuarioRepository, UsuarioRepository>();
-
-            return services;
-        }
-
-        
         private static IServiceCollection AddBusinessServices(this IServiceCollection services)
         {
+            services.AddSingleton<IReloj, RelojSistema>();
+
             services.AddScoped<IHotelService, HotelService>();
             services.AddScoped<IPisoService, PisoService>();
             services.AddScoped<IHabitacionService, HabitacionService>();

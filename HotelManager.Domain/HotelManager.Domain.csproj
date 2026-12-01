@@ -39,13 +39,7 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Deployment" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
@@ -67,6 +61,22 @@
     <Compile Include="Enums\EstadoPiso.cs" />
     <Compile Include="Enums\EstadoReserva.cs" />
     <Compile Include="Enums\TipoNotificacion.cs" />
+    <Compile Include="Excepciones\DomainException.cs" />
+    <Compile Include="Tiempo\IReloj.cs" />
+    <Compile Include="ValueObjects\Estadia.cs" />
+    <Compile Include="Servicios\CalculadoraCosto.cs" />
+    <Compile Include="Repositorios\IBaseRepository.cs" />
+    <Compile Include="Repositorios\IBloqueRepository.cs" />
+    <Compile Include="Repositorios\IHabitacionRepository.cs" />
+    <Compile Include="Repositorios\IHistorialReservaRepository.cs" />
+    <Compile Include="Repositorios\IHotelRepository.cs" />
+    <Compile Include="Repositorios\IHuespedRepository.cs" />
+    <Compile Include="Repositorios\INotificacionRepository.cs" />
+    <Compile Include="Repositorios\IPisoRepository.cs" />
+    <Compile Include="Repositorios\IReservaRepository.cs" />
+    <Compile Include="Repositorios\ITarifaRepository.cs" />
+    <Compile Include="Repositorios\ITipoHabitacionRepository.cs" />
+    <Compile Include="Repositorios\IUsuarioRepository.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
