@@ -5,7 +5,7 @@
     var temporadas = (List<TarifaViewModel>)ViewBag.Temporadas;
     var culture = new System.Globalization.CultureInfo("es-DO");
     var inv = System.Globalization.CultureInfo.InvariantCulture;
-    var volver = Request.RawUrl;
+    var volver = Context.Request.UrlActual();
 }
 <div class="hm-page-head">
     <div class="hm-page-title">

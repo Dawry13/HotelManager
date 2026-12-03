@@ -2,21 +2,20 @@
 using HotelManager.Business.Dtos;
 using HotelManager.Domain.Enums;
 
-namespace HotelManager.Business.Interfaces
+namespace HotelManager.Business.Interfaces;
+
+public interface IHabitacionService
 {
-    public interface IHabitacionService
-    {
-        HabitacionDto Crear(HabitacionDto dto);
-        HabitacionDto Actualizar(HabitacionDto dto);
-        void CambiarEstado(int idHabitacion, EstadoHabitacion nuevoEstado);
+    Task<HabitacionDto> CrearAsync(HabitacionDto dto);
+    Task<HabitacionDto> ActualizarAsync(HabitacionDto dto);
+    Task CambiarEstadoAsync(int idHabitacion, EstadoHabitacion nuevoEstado);
 
-        /// <summary>Cambia solo la tarifa base (precio por noche) de una habitacion.</summary>
-        void ActualizarTarifa(int idHabitacion, decimal tarifa);
+    /// <summary>Cambia solo la tarifa base (precio por noche) de una habitacion.</summary>
+    Task ActualizarTarifaAsync(int idHabitacion, decimal tarifa);
 
-        /// <summary>Aplica la misma tarifa base a todas las habitaciones de un hotel. Devuelve cuantas cambiaron.</summary>
-        int ActualizarTarifaHotel(int idHotel, decimal tarifa);
-        HabitacionDto ObtenerPorId(int idHabitacion);
-        IEnumerable<HabitacionDto> Listar();
-        IEnumerable<HabitacionDto> ListarPorHotel(int idHotel);
-    }
+    /// <summary>Aplica la misma tarifa base a todas las habitaciones de un hotel. Devuelve cuantas cambiaron.</summary>
+    Task<int> ActualizarTarifaHotelAsync(int idHotel, decimal tarifa);
+    Task<HabitacionDto> ObtenerPorIdAsync(int idHabitacion);
+    Task<IEnumerable<HabitacionDto>> ListarAsync();
+    Task<IEnumerable<HabitacionDto>> ListarPorHotelAsync(int idHotel);
 }

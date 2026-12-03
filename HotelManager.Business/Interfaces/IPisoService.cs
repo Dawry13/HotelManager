@@ -1,17 +1,16 @@
 ﻿using System.Collections.Generic;
 using HotelManager.Business.Dtos;
 
-namespace HotelManager.Business.Interfaces
+namespace HotelManager.Business.Interfaces;
+
+public interface IPisoService
 {
-    public interface IPisoService
-    {
-        PisoDto Crear(PisoDto dto);
-        PisoDto Actualizar(PisoDto dto);
-        void Activar(int idPiso);
-        void Desactivar(int idPiso);
-        void Eliminar(int idPiso);
-        PisoDto ObtenerPorId(int idPiso);
-        IEnumerable<PisoDto> Listar();
-        IEnumerable<PisoDto> ListarPorHotel(int idHotel);
-    }
+    Task<PisoDto> CrearAsync(PisoDto dto);
+    Task<PisoDto> ActualizarAsync(PisoDto dto);
+    Task ActivarAsync(int idPiso);
+    Task DesactivarAsync(int idPiso);
+    Task EliminarAsync(int idPiso);
+    Task<PisoDto> ObtenerPorIdAsync(int idPiso);
+    Task<IEnumerable<PisoDto>> ListarAsync();
+    Task<IEnumerable<PisoDto>> ListarPorHotelAsync(int idHotel);
 }

@@ -45,8 +45,8 @@
         <label for="estado">Estado</label>
         <select class="form-select" id="estado" name="estado" data-autosubmit>
             <option value="">Todos</option>
-            <option value="Activo" @(ViewBag.Estado == "Activo" ? "selected" : "")>Activos</option>
-            <option value="Inactivo" @(ViewBag.Estado == "Inactivo" ? "selected" : "")>Inactivos</option>
+            <option value="Activo" selected="@(ViewBag.Estado == "Activo")">Activos</option>
+            <option value="Inactivo" selected="@(ViewBag.Estado == "Inactivo")">Inactivos</option>
         </select>
     </div>
     <div class="hm-field">
@@ -55,7 +55,7 @@
             <option value="">Todas</option>
             @for (var c = 5; c >= 3; c--)
             {
-                <option value="@c" @(categoria == c ? "selected" : "")>@c estrellas</option>
+                <option value="@c" selected="@(categoria == c)">@c estrellas</option>
             }
         </select>
     </div>

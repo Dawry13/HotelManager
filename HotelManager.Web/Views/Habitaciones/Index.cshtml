@@ -1,7 +1,7 @@
 ﻿@model List<HabitacionViewModel>
 @{
     ViewBag.Title = "Habitaciones";
-    var urlActual = Request.RawUrl;
+    var urlActual = Context.Request.UrlActual();
     int? idHotel = ViewBag.IdHotel;
     Func<EstadoHabitacion, int> contar = e => Model.Count(h => h.Estado == e);
 }

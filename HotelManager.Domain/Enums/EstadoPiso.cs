@@ -1,8 +1,7 @@
-namespace HotelManager.Domain.Enums
+namespace HotelManager.Domain.Enums;
+
+public enum EstadoPiso
 {
-    public enum EstadoPiso
-    {
-        Activo = 1,
-        Inactivo = 2
-    }
+    Activo = 1,
+    Inactivo = 2
 }

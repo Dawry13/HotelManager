@@ -1,12 +1,10 @@
-using System.Collections.Generic;
 using HotelManager.Domain.Entities;
 
-namespace HotelManager.Domain.Repositorios
+namespace HotelManager.Domain.Repositorios;
+
+public interface IBloqueRepository : IBaseRepository<Bloque>
 {
-    public interface IBloqueRepository : IBaseRepository<Bloque>
-    {
-        IEnumerable<Bloque> GetByHotel(int idHotel);
-        bool ExisteCodigo(int idHotel, string codigo, int? excluirIdBloque = null);
-        int ContarPisos(int idBloque);
-    }
+    Task<IReadOnlyList<Bloque>> GetByHotelAsync(int idHotel);
+    Task<bool> ExisteCodigoAsync(int idHotel, string codigo, int? excluirIdBloque = null);
+    Task<int> ContarPisosAsync(int idBloque);
 }

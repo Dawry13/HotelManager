@@ -1,15 +1,14 @@
 ﻿using System.Collections.Generic;
 using HotelManager.Business.Dtos;
 
-namespace HotelManager.Business.Interfaces
+namespace HotelManager.Business.Interfaces;
+
+public interface IHotelService
 {
-    public interface IHotelService
-    {
-        HotelDto Crear(HotelDto dto);
-        HotelDto Actualizar(HotelDto dto);
-        void Activar(int idHotel);
-        void Desactivar(int idHotel);
-        HotelDto ObtenerPorId(int idHotel);
-        IEnumerable<HotelDto> Listar();
-    }
+    Task<HotelDto> CrearAsync(HotelDto dto);
+    Task<HotelDto> ActualizarAsync(HotelDto dto);
+    Task ActivarAsync(int idHotel);
+    Task DesactivarAsync(int idHotel);
+    Task<HotelDto> ObtenerPorIdAsync(int idHotel);
+    Task<IEnumerable<HotelDto>> ListarAsync();
 }

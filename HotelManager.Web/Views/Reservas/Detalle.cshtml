@@ -23,7 +23,7 @@
         }
         @if (Model.Estado == "Pendiente")
         {
-            using (Html.BeginForm("Confirmar", "Reservas", new { id = Model.Id }, FormMethod.Post, new { @class = "d-inline" }))
+            using (Html.BeginForm("Confirmar", "Reservas", new { id = Model.Id }, FormMethod.Post, null, new { @class = "d-inline" }))
             {
                 @Html.AntiForgeryToken()
                 <button class="btn btn-gold"><i class="bi bi-check2-circle me-1"></i> Confirmar</button>
@@ -31,7 +31,7 @@
         }
         @if (puedeFinalizar)
         {
-            using (Html.BeginForm("Finalizar", "Reservas", new { id = Model.Id }, FormMethod.Post, new { @class = "d-inline" }))
+            using (Html.BeginForm("Finalizar", "Reservas", new { id = Model.Id }, FormMethod.Post, null, new { @class = "d-inline" }))
             {
                 @Html.AntiForgeryToken()
                 <button class="btn btn-ghost" onclick="return confirm('¿Registrar el check-out y finalizar la reserva?');"><i class="bi bi-door-open me-1"></i> Check-out</button>
@@ -39,7 +39,7 @@
         }
         @if (Model.EsActiva)
         {
-            using (Html.BeginForm("Cancelar", "Reservas", new { id = Model.Id }, FormMethod.Post, new { @class = "d-inline" }))
+            using (Html.BeginForm("Cancelar", "Reservas", new { id = Model.Id }, FormMethod.Post, null, new { @class = "d-inline" }))
             {
                 @Html.AntiForgeryToken()
                 <button class="btn btn-ghost text-danger" onclick="return confirm('¿Cancelar la reserva #@Model.Id? La habitación quedará libre para esas fechas.');"><i class="bi bi-x-octagon me-1"></i> Cancelar reserva</button>
@@ -143,7 +143,7 @@
                         @using (Html.BeginForm("Enviar", "Notificaciones", new { id = n.IdNotificacion }, FormMethod.Post))
                         {
                             @Html.AntiForgeryToken()
-                            <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.UrlActual()" />
                             <button class="btn btn-sm btn-ghost py-0 px-2" title="Enviar de nuevo el correo al huésped"><i class="bi bi-envelope-arrow-up"></i> @(n.Estado == "Enviada" ? "Reenviar" : "Enviar")</button>
                         }
                     </div>

@@ -18,32 +18,32 @@ public class HuespedesController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<HuespedDto>> Listar() => Ok(_huespedes.Listar());
+    public async Task<ActionResult<IEnumerable<HuespedDto>>> Listar() => Ok(await _huespedes.ListarAsync());
 
     [HttpGet("{id:int}")]
-    public ActionResult<HuespedDto> Obtener(int id) => Ok(_huespedes.ObtenerPorId(id));
+    public async Task<ActionResult<HuespedDto>> Obtener(int id) => Ok(await _huespedes.ObtenerPorIdAsync(id));
 
     [HttpGet("documento/{documento}")]
-    public ActionResult<HuespedDto> BuscarPorDocumento(string documento)
+    public async Task<ActionResult<HuespedDto>> BuscarPorDocumento(string documento)
     {
-        var huesped = _huespedes.BuscarPorDocumento(documento);
+        var huesped = await _huespedes.BuscarPorDocumentoAsync(documento);
         return huesped is null ? NotFound() : Ok(huesped);
     }
 
     [HttpPost]
-    public ActionResult<HuespedDto> Registrar(HuespedDto dto)
+    public async Task<ActionResult<HuespedDto>> Registrar(HuespedDto dto)
     {
-        var creado = _huespedes.Registrar(dto);
+        var creado = await _huespedes.RegistrarAsync(dto);
         return CreatedAtAction(nameof(Obtener), new { id = creado.IdHuesped }, creado);
     }
 
     [HttpPut("{id:int}")]
-    public ActionResult<HuespedDto> Actualizar(int id, HuespedDto dto)
+    public async Task<ActionResult<HuespedDto>> Actualizar(int id, HuespedDto dto)
     {
         dto.IdHuesped = id;
-        return Ok(_huespedes.Actualizar(dto));
+        return Ok(await _huespedes.ActualizarAsync(dto));
     }
 
     [HttpGet("{id:int}/reservas")]
-    public ActionResult<IEnumerable<ReservaDto>> Reservas(int id) => Ok(_reservas.ObtenerHistorialPorHuesped(id));
+    public async Task<ActionResult<IEnumerable<ReservaDto>>> Reservas(int id) => Ok(await _reservas.ObtenerHistorialPorHuespedAsync(id));
 }

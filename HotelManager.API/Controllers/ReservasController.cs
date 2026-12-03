@@ -20,50 +20,50 @@ public class ReservasController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<ReservaDto>> Listar() => Ok(_reservas.Listar());
+    public async Task<ActionResult<IEnumerable<ReservaDto>>> Listar() => Ok(await _reservas.ListarAsync());
 
     [HttpGet("activas")]
-    public ActionResult<IEnumerable<ReservaDto>> Activas() => Ok(_reservas.ListarActivas());
+    public async Task<ActionResult<IEnumerable<ReservaDto>>> Activas() => Ok(await _reservas.ListarActivasAsync());
 
     [HttpGet("{id:int}")]
-    public ActionResult<ReservaDto> Obtener(int id) => Ok(_reservas.ObtenerPorId(id));
+    public async Task<ActionResult<ReservaDto>> Obtener(int id) => Ok(await _reservas.ObtenerPorIdAsync(id));
 
     /// <summary>Reserva creada por recepcion.</summary>
     [HttpPost]
-    public ActionResult<ReservaDto> Crear(CrearReservaDto dto)
+    public async Task<ActionResult<ReservaDto>> Crear(CrearReservaDto dto)
     {
-        var creada = _reservas.Crear(dto);
+        var creada = await _reservas.CrearAsync(dto);
         return CreatedAtAction(nameof(Obtener), new { id = creada.Id }, creada);
     }
 
     /// <summary>Solicitud del huesped: queda Pendiente hasta que recepcion la confirma.</summary>
     [HttpPost("solicitudes")]
-    public ActionResult<ReservaDto> Solicitar(CrearReservaDto dto)
+    public async Task<ActionResult<ReservaDto>> Solicitar(CrearReservaDto dto)
     {
-        var creada = _reservas.Solicitar(dto);
+        var creada = await _reservas.SolicitarAsync(dto);
         return CreatedAtAction(nameof(Obtener), new { id = creada.Id }, creada);
     }
 
     [HttpPut("{id:int}")]
-    public ActionResult<ReservaDto> Modificar(int id, ModificarReservaDto dto)
+    public async Task<ActionResult<ReservaDto>> Modificar(int id, ModificarReservaDto dto)
     {
         dto.ReservaId = id;
-        return Ok(_reservas.Modificar(dto));
+        return Ok(await _reservas.ModificarAsync(dto));
     }
 
     [HttpPost("{id:int}/confirmar")]
-    public IActionResult Confirmar(int id) { _reservas.Confirmar(id); return NoContent(); }
+    public async Task<IActionResult> Confirmar(int id) { await _reservas.ConfirmarAsync(id); return NoContent(); }
 
     [HttpPost("{id:int}/cancelar")]
-    public IActionResult Cancelar(int id) { _reservas.Cancelar(id); return NoContent(); }
+    public async Task<IActionResult> Cancelar(int id) { await _reservas.CancelarAsync(id); return NoContent(); }
 
     /// <summary>Check-out.</summary>
     [HttpPost("{id:int}/finalizar")]
-    public IActionResult Finalizar(int id) { _reservas.Finalizar(id); return NoContent(); }
+    public async Task<IActionResult> Finalizar(int id) { await _reservas.FinalizarAsync(id); return NoContent(); }
 
     [HttpGet("{id:int}/historial")]
-    public ActionResult<IEnumerable<HistorialReservaDto>> Historial(int id) => Ok(_historial.ConsultarPorReserva(id));
+    public async Task<ActionResult<IEnumerable<HistorialReservaDto>>> Historial(int id) => Ok(await _historial.ConsultarPorReservaAsync(id));
 
     [HttpGet("{id:int}/notificaciones")]
-    public ActionResult<IEnumerable<NotificacionDto>> Notificaciones(int id) => Ok(_notificaciones.ListarPorReserva(id));
+    public async Task<ActionResult<IEnumerable<NotificacionDto>>> Notificaciones(int id) => Ok(await _notificaciones.ListarPorReservaAsync(id));
 }

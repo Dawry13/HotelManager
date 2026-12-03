@@ -1,10 +1,9 @@
 ﻿using System.Collections.Generic;
 using HotelManager.Business.Dtos;
 
-namespace HotelManager.Business.Interfaces
+namespace HotelManager.Business.Interfaces;
+
+public interface IDisponibilidadService
 {
-    public interface IDisponibilidadService
-    {
-        IEnumerable<HabitacionDisponibleDto> Consultar(DisponibilidadRequestDto request);
-    }
+    Task<IEnumerable<HabitacionDisponibleDto>> ConsultarAsync(DisponibilidadRequestDto request);
 }

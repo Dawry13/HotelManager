@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="@Url.Content("~/Content/site.css")?v=@System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Content/site.css")).Ticks" />
+    <link rel="stylesheet" href="~/Content/site.css" asp-append-version="true" />
 </head>
 <body>
     <div class="hm-shell">
@@ -117,7 +117,7 @@
                 {
                     <form class="hm-search" method="get" action="@Url.Action("Buscar", "Home")" role="search">
                         <i class="bi bi-search"></i>
-                        <input type="search" name="q" value="@Request.QueryString["q"]" placeholder="Buscar reservas, huéspedes o habitaciones..." aria-label="Buscar" />
+                        <input type="search" name="q" value="@Context.Request.Query["q"]" placeholder="Buscar reservas, huéspedes o habitaciones..." aria-label="Buscar" />
                     </form>
                 }
                 @if (gestion)
@@ -156,7 +156,7 @@
                                         @using (Html.BeginForm("Confirmar", "Reservas", new { id = s.IdReserva }, FormMethod.Post))
                                         {
                                             @Html.AntiForgeryToken()
-                                            <input type="hidden" name="returnUrl" value="@Request.RawUrl" />
+                                            <input type="hidden" name="returnUrl" value="@Context.Request.UrlActual()" />
                                             <button class="btn btn-gold btn-sm"><i class="bi bi-check2-circle me-1"></i>Aprobar</button>
                                         }
                                         <a class="btn btn-ghost btn-sm" href="@Url.Action("Detalle", "Reservas", new { id = s.IdReserva })">Ver detalle</a>
@@ -202,7 +202,7 @@
             </header>
 
             <main class="hm-content">
-                @Html.Partial("_Alertas")
+                @await Html.PartialAsync("_Alertas")
                 @RenderBody()
             </main>
 
@@ -225,7 +225,7 @@
                     <span id="avisoSolicitudTexto">Un huésped solicitó una reserva.</span>
                     <div class="mt-2 d-flex gap-2">
                         <a class="btn btn-gold btn-sm" href="@Url.Action("Index", "Reservas", new { estado = "Pendiente" })">Revisar ahora</a>
-                        <a class="btn btn-ghost btn-sm" href="@Request.RawUrl">Actualizar</a>
+                        <a class="btn btn-ghost btn-sm" href="@Context.Request.UrlActual()">Actualizar</a>
                     </div>
                 </div>
             </div>
@@ -233,7 +233,7 @@
     }
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="@Url.Content("~/Scripts/site.js")?v=@System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Scripts/site.js")).Ticks"></script>
+    <script src="~/Scripts/site.js" asp-append-version="true"></script>
     @RenderSection("scripts", required: false)
 </body>
 </html>

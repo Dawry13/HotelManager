@@ -8,5 +8,5 @@
     ViewData["Titulo"] = "Editar piso";
     ViewData["Subtitulo"] = "Cambie el número o el bloque del piso.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

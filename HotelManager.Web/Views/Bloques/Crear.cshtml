@@ -8,5 +8,5 @@
     ViewData["Titulo"] = "Nuevo bloque";
     ViewData["Subtitulo"] = "Registre una torre, edificio o área del hotel.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

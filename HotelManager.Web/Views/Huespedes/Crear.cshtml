@@ -8,5 +8,5 @@
     ViewData["Titulo"] = "Registrar huésped";
     ViewData["Subtitulo"] = "Datos básicos necesarios para una reserva.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

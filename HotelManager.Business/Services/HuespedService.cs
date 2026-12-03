@@ -1,115 +1,113 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using HotelManager.Business.Dtos;
-using HotelManager.Business.Interfaces;
 using HotelManager.Business.Exceptions;
-using HotelManager.Domain.Repositorios;
+using HotelManager.Business.Interfaces;
 using HotelManager.Domain.Entities;
+using HotelManager.Domain.Repositorios;
 
-namespace HotelManager.Business.Services
+namespace HotelManager.Business.Services;
+
+public class HuespedService : IHuespedService
 {
-    public class HuespedService : IHuespedService
+    private readonly IHuespedRepository _huespedRepository;
+
+    public HuespedService(IHuespedRepository huespedRepository)
     {
-        private readonly IHuespedRepository _huespedRepository;
+        _huespedRepository = huespedRepository;
+    }
 
-        public HuespedService(IHuespedRepository huespedRepository)
+   
+    public async Task<HuespedDto> RegistrarAsync(HuespedDto dto)
+    {
+        Validar(dto);
+
+        if ((await BuscarExactoAsync(dto.Documento.Trim())) != null)
+            throw new BusinessException("Ya existe un huésped registrado con ese documento.");
+
+        var huesped = new Huesped
         {
-            _huespedRepository = huespedRepository;
-        }
+            Nombre = dto.Nombre.Trim(),
+            Documento = dto.Documento.Trim(),
+            Telefono = dto.Telefono?.Trim(),
+            Correo = dto.Correo?.Trim()
+        };
 
-       
-        public HuespedDto Registrar(HuespedDto dto)
-        {
-            Validar(dto);
+        huesped.IdHuesped = await _huespedRepository.AddAsync(huesped);
+        return ToDto(huesped);
+    }
 
-            if (BuscarExacto(dto.Documento.Trim()) != null)
-                throw new BusinessException("Ya existe un huésped registrado con ese documento.");
+    public async Task<HuespedDto> ActualizarAsync(HuespedDto dto)
+    {
+        Validar(dto);
 
-            var huesped = new Huesped
-            {
-                Nombre = dto.Nombre.Trim(),
-                Documento = dto.Documento.Trim(),
-                Telefono = dto.Telefono?.Trim(),
-                Correo = dto.Correo?.Trim()
-            };
+        var huesped = await _huespedRepository.GetByIdAsync(dto.IdHuesped);
+        if (huesped == null)
+            throw new BusinessException("El huésped no existe.");
 
-            huesped.IdHuesped = _huespedRepository.Add(huesped);
-            return ToDto(huesped);
-        }
+        var otro = await BuscarExactoAsync(dto.Documento.Trim());
+        if (otro != null && otro.IdHuesped != huesped.IdHuesped)
+            throw new BusinessException("Ya existe otro huésped con ese documento.");
 
-        public HuespedDto Actualizar(HuespedDto dto)
-        {
-            Validar(dto);
+        huesped.Nombre = dto.Nombre.Trim();
+        huesped.Documento = dto.Documento.Trim();
+        huesped.Telefono = dto.Telefono?.Trim();
+        huesped.Correo = dto.Correo?.Trim();
 
-            var huesped = _huespedRepository.GetById(dto.IdHuesped);
-            if (huesped == null)
-                throw new BusinessException("El huésped no existe.");
+        await _huespedRepository.UpdateAsync(huesped);
+        return ToDto(huesped);
+    }
 
-            var otro = BuscarExacto(dto.Documento.Trim());
-            if (otro != null && otro.IdHuesped != huesped.IdHuesped)
-                throw new BusinessException("Ya existe otro huésped con ese documento.");
+    public async Task<HuespedDto> ObtenerPorIdAsync(int idHuesped)
+    {
+        var h = await _huespedRepository.GetByIdAsync(idHuesped);
+        if (h == null) throw new BusinessException("El huésped no existe.");
+        return ToDto(h);
+    }
 
-            huesped.Nombre = dto.Nombre.Trim();
-            huesped.Documento = dto.Documento.Trim();
-            huesped.Telefono = dto.Telefono?.Trim();
-            huesped.Correo = dto.Correo?.Trim();
+    public async Task<HuespedDto> BuscarPorDocumentoAsync(string documento)
+    {
+        if (string.IsNullOrWhiteSpace(documento))
+            throw new BusinessException("Debe indicar un documento.");
 
-            _huespedRepository.Update(huesped);
-            return ToDto(huesped);
-        }
+        var h = await BuscarExactoAsync(documento.Trim());
+        return h == null ? null : ToDto(h);
+    }
 
-        public HuespedDto ObtenerPorId(int idHuesped)
-        {
-            var h = _huespedRepository.GetById(idHuesped);
-            if (h == null) throw new BusinessException("El huésped no existe.");
-            return ToDto(h);
-        }
+    public async Task<IEnumerable<HuespedDto>> ListarAsync()
+    {
+        return (await _huespedRepository.GetAllAsync()).Select(ToDto).ToList();
+    }
 
-        public HuespedDto BuscarPorDocumento(string documento)
-        {
-            if (string.IsNullOrWhiteSpace(documento))
-                throw new BusinessException("Debe indicar un documento.");
+    
+    private async Task<Huesped> BuscarExactoAsync(string documento)
+    {
+        return await _huespedRepository.GetByDocumentoAsync(documento);
+    }
 
-            var h = BuscarExacto(documento.Trim());
-            return h == null ? null : ToDto(h);
-        }
-
-        public IEnumerable<HuespedDto> Listar()
-        {
-            return _huespedRepository.GetAll().Select(ToDto).ToList();
-        }
+    private static void Validar(HuespedDto dto)
+    {
+        if (dto == null) throw new BusinessException("Los datos del huésped son obligatorios.");
+        if (string.IsNullOrWhiteSpace(dto.Nombre)) throw new BusinessException("El nombre es obligatorio.");
+        if (string.IsNullOrWhiteSpace(dto.Documento)) throw new BusinessException("El documento es obligatorio.");
 
         
-        private Huesped BuscarExacto(string documento)
-        {
-            return _huespedRepository.Buscar(documento)
-                .FirstOrDefault(h => string.Equals(h.Documento, documento, StringComparison.OrdinalIgnoreCase));
-        }
+        if (string.IsNullOrWhiteSpace(dto.Correo))
+            throw new BusinessException("El correo es obligatorio para enviar notificaciones.");
+        if (!dto.Correo.Contains("@") || dto.Correo.StartsWith("@") || dto.Correo.EndsWith("@"))
+            throw new BusinessException("El correo no tiene un formato válido.");
+    }
 
-        private static void Validar(HuespedDto dto)
+    private static HuespedDto ToDto(Huesped h)
+    {
+        return new HuespedDto
         {
-            if (dto == null) throw new BusinessException("Los datos del huésped son obligatorios.");
-            if (string.IsNullOrWhiteSpace(dto.Nombre)) throw new BusinessException("El nombre es obligatorio.");
-            if (string.IsNullOrWhiteSpace(dto.Documento)) throw new BusinessException("El documento es obligatorio.");
-
-            
-            if (string.IsNullOrWhiteSpace(dto.Correo))
-                throw new BusinessException("El correo es obligatorio para enviar notificaciones.");
-            if (!dto.Correo.Contains("@") || dto.Correo.StartsWith("@") || dto.Correo.EndsWith("@"))
-                throw new BusinessException("El correo no tiene un formato válido.");
-        }
-
-        private static HuespedDto ToDto(Huesped h)
-        {
-            return new HuespedDto
-            {
-                IdHuesped = h.IdHuesped,
-                Nombre = h.Nombre,
-                Documento = h.Documento,
-                Telefono = h.Telefono,
-                Correo = h.Correo
-            };
-        }
+            IdHuesped = h.IdHuesped,
+            Nombre = h.Nombre,
+            Documento = h.Documento,
+            Telefono = h.Telefono,
+            Correo = h.Correo
+        };
     }
 }

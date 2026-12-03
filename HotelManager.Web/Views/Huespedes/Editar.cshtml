@@ -8,5 +8,5 @@
     ViewData["Titulo"] = "Editar huésped";
     ViewData["Subtitulo"] = "Actualice los datos de identificación o contacto.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

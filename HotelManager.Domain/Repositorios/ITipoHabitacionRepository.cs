@@ -1,10 +1,9 @@
 using HotelManager.Domain.Entities;
 
-namespace HotelManager.Domain.Repositorios
+namespace HotelManager.Domain.Repositorios;
+
+public interface ITipoHabitacionRepository : IBaseRepository<TipoHabitacion>
 {
-    public interface ITipoHabitacionRepository : IBaseRepository<TipoHabitacion>
-    {
-        bool ExisteNombre(string nombre, int? excluirIdTipo = null);
-        int ContarHabitaciones(int idTipoHabitacion);
-    }
+    Task<bool> ExisteNombreAsync(string nombre, int? excluirIdTipo = null);
+    Task<int> ContarHabitacionesAsync(int idTipoHabitacion);
 }

@@ -1,28 +1,27 @@
 ﻿using System.Collections.Generic;
 using HotelManager.Business.Dtos;
 
-namespace HotelManager.Business.Interfaces
+namespace HotelManager.Business.Interfaces;
+
+public interface IReservaService
 {
-    public interface IReservaService
-    {
-        ReservaDto Crear(CrearReservaDto dto);
+    Task<ReservaDto> CrearAsync(CrearReservaDto dto);
 
-        /// <summary>ACT-003: solicitud de reserva del huesped (queda Pendiente hasta que recepcion la confirma).</summary>
-        ReservaDto Solicitar(CrearReservaDto dto);
-        ReservaDto Modificar(ModificarReservaDto dto);
-        void Cancelar(int idReserva);
-        ReservaDto ObtenerPorId(int idReserva);
-        IEnumerable<ReservaDto> ObtenerHistorialPorHuesped(int idHuesped);
+    /// <summary>ACT-003: solicitud de reserva del huesped (queda Pendiente hasta que recepcion la confirma).</summary>
+    Task<ReservaDto> SolicitarAsync(CrearReservaDto dto);
+    Task<ReservaDto> ModificarAsync(ModificarReservaDto dto);
+    Task CancelarAsync(int idReserva);
+    Task<ReservaDto> ObtenerPorIdAsync(int idReserva);
+    Task<IEnumerable<ReservaDto>> ObtenerHistorialPorHuespedAsync(int idHuesped);
 
-        /// <summary>Todas las reservas, de la mas reciente a la mas antigua.</summary>
-        IEnumerable<ReservaDto> Listar();
+    /// <summary>Todas las reservas, de la mas reciente a la mas antigua.</summary>
+    Task<IEnumerable<ReservaDto>> ListarAsync();
 
-        void Confirmar(int idReserva);
+    Task ConfirmarAsync(int idReserva);
 
-        /// <summary>Check-out: marca la reserva como finalizada.</summary>
-        void Finalizar(int idReserva);
+    /// <summary>Check-out: marca la reserva como finalizada.</summary>
+    Task FinalizarAsync(int idReserva);
 
-        /// <summary>Reservas activas (pendiente, confirmada o modificada) que aun no terminan.</summary>
-        IEnumerable<ReservaDto> ListarActivas();
-    }
+    /// <summary>Reservas activas (pendiente, confirmada o modificada) que aun no terminan.</summary>
+    Task<IEnumerable<ReservaDto>> ListarActivasAsync();
 }

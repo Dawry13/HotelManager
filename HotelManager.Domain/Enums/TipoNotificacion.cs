@@ -1,9 +1,8 @@
-namespace HotelManager.Domain.Enums
+namespace HotelManager.Domain.Enums;
+
+public enum TipoNotificacion
 {
-    public enum TipoNotificacion
-    {
-        Confirmacion = 1,
-        Modificacion = 2,
-        Cancelacion = 3
-    }
+    Confirmacion = 1,
+    Modificacion = 2,
+    Cancelacion = 3
 }

@@ -22,42 +22,42 @@ public class HotelesController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<HotelDto>> Listar() => Ok(_hoteles.Listar());
+    public async Task<ActionResult<IEnumerable<HotelDto>>> Listar() => Ok(await _hoteles.ListarAsync());
 
     [HttpGet("{id:int}")]
-    public ActionResult<HotelDto> Obtener(int id) => Ok(_hoteles.ObtenerPorId(id));
+    public async Task<ActionResult<HotelDto>> Obtener(int id) => Ok(await _hoteles.ObtenerPorIdAsync(id));
 
     [HttpPost]
-    public ActionResult<HotelDto> Crear(HotelDto dto)
+    public async Task<ActionResult<HotelDto>> Crear(HotelDto dto)
     {
-        var creado = _hoteles.Crear(dto);
+        var creado = await _hoteles.CrearAsync(dto);
         return CreatedAtAction(nameof(Obtener), new { id = creado.IdHotel }, creado);
     }
 
     [HttpPut("{id:int}")]
-    public ActionResult<HotelDto> Actualizar(int id, HotelDto dto)
+    public async Task<ActionResult<HotelDto>> Actualizar(int id, HotelDto dto)
     {
         dto.IdHotel = id;
-        return Ok(_hoteles.Actualizar(dto));
+        return Ok(await _hoteles.ActualizarAsync(dto));
     }
 
     [HttpPost("{id:int}/activar")]
-    public IActionResult Activar(int id) { _hoteles.Activar(id); return NoContent(); }
+    public async Task<IActionResult> Activar(int id) { await _hoteles.ActivarAsync(id); return NoContent(); }
 
     [HttpPost("{id:int}/desactivar")]
-    public IActionResult Desactivar(int id) { _hoteles.Desactivar(id); return NoContent(); }
+    public async Task<IActionResult> Desactivar(int id) { await _hoteles.DesactivarAsync(id); return NoContent(); }
 
     [HttpGet("{id:int}/pisos")]
-    public ActionResult<IEnumerable<PisoDto>> Pisos(int id) => Ok(_pisos.ListarPorHotel(id));
+    public async Task<ActionResult<IEnumerable<PisoDto>>> Pisos(int id) => Ok(await _pisos.ListarPorHotelAsync(id));
 
     [HttpGet("{id:int}/bloques")]
-    public ActionResult<IEnumerable<BloqueDto>> Bloques(int id) => Ok(_bloques.ListarPorHotel(id));
+    public async Task<ActionResult<IEnumerable<BloqueDto>>> Bloques(int id) => Ok(await _bloques.ListarPorHotelAsync(id));
 
     [HttpGet("{id:int}/habitaciones")]
-    public ActionResult<IEnumerable<HabitacionDto>> Habitaciones(int id) => Ok(_habitaciones.ListarPorHotel(id));
+    public async Task<ActionResult<IEnumerable<HabitacionDto>>> Habitaciones(int id) => Ok(await _habitaciones.ListarPorHotelAsync(id));
 
     /// <summary>Aplica la misma tarifa base a todas las habitaciones del hotel.</summary>
     [HttpPut("{id:int}/tarifa")]
-    public ActionResult<object> ActualizarTarifa(int id, DTOs.TarifaRequest request)
-        => Ok(new { habitacionesActualizadas = _habitaciones.ActualizarTarifaHotel(id, request.Tarifa) });
+    public async Task<ActionResult<object>> ActualizarTarifa(int id, DTOs.TarifaRequest request)
+        => Ok(new { habitacionesActualizadas = (await _habitaciones.ActualizarTarifaHotelAsync(id, request.Tarifa)) });
 }

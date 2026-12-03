@@ -13,25 +13,25 @@ public class TarifasController : ControllerBase
     public TarifasController(ITarifaService tarifas) => _tarifas = tarifas;
 
     [HttpGet]
-    public ActionResult<IEnumerable<TarifaDto>> Listar() => Ok(_tarifas.Listar());
+    public async Task<ActionResult<IEnumerable<TarifaDto>>> Listar() => Ok(await _tarifas.ListarAsync());
 
     [HttpGet("{id:int}")]
-    public ActionResult<TarifaDto> Obtener(int id) => Ok(_tarifas.ObtenerPorId(id));
+    public async Task<ActionResult<TarifaDto>> Obtener(int id) => Ok(await _tarifas.ObtenerPorIdAsync(id));
 
     [HttpPost]
-    public ActionResult<TarifaDto> Crear(TarifaDto dto)
+    public async Task<ActionResult<TarifaDto>> Crear(TarifaDto dto)
     {
-        var creada = _tarifas.Crear(dto);
+        var creada = await _tarifas.CrearAsync(dto);
         return CreatedAtAction(nameof(Obtener), new { id = creada.IdTarifa }, creada);
     }
 
     [HttpPut("{id:int}")]
-    public ActionResult<TarifaDto> Actualizar(int id, TarifaDto dto)
+    public async Task<ActionResult<TarifaDto>> Actualizar(int id, TarifaDto dto)
     {
         dto.IdTarifa = id;
-        return Ok(_tarifas.Actualizar(dto));
+        return Ok(await _tarifas.ActualizarAsync(dto));
     }
 
     [HttpDelete("{id:int}")]
-    public IActionResult Eliminar(int id) { _tarifas.Eliminar(id); return NoContent(); }
+    public async Task<IActionResult> Eliminar(int id) { await _tarifas.EliminarAsync(id); return NoContent(); }
 }

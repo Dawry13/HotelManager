@@ -56,7 +56,7 @@
                         @foreach (var t in tipos)
                         {
                             <option value="@t.IdTipoHabitacion" data-capacidad="@t.CapacidadMaxima"
-                                    @(t.IdTipoHabitacion == Model.IdTipoHabitacion ? "selected" : "")>
+                                    selected="@(t.IdTipoHabitacion == Model.IdTipoHabitacion)">
                                 @TextoHelper.Titulo(t.Nombre) (máx. @t.CapacidadMaxima)@(t.Estado == "Activo" ? "" : " - inactivo")
                             </option>
                         }
@@ -95,7 +95,7 @@
 
                 <div class="hm-form-section mt-3">Comodidades</div>
                 <label class="form-label small text-secondary">Se muestran a los huéspedes al pasar el mouse sobre la habitación.</label>
-                @Html.Partial("_SelectorCaracteristicas", new CaracteristicasSelectorViewModel
+                @await Html.PartialAsync("_SelectorCaracteristicas", new CaracteristicasSelectorViewModel
                 {
                     Opciones = CatalogoHelper.CaracteristicasHabitacion,
                     Seleccionadas = Model.Caracteristicas,

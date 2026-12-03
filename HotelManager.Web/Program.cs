@@ -1,95 +1,97 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Web.Mvc;
-using System.Web.Routing;
+using System.Globalization;
 using HotelManager.Business;
 using HotelManager.Data;
-using HotelManager.Business.Dtos;
-using HotelManager.Business.Interfaces;
 using HotelManager.Domain.Enums;
-using HotelManager.Web.Infrastructure;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Localization;
 
-namespace HotelManager.Web
-{
-    public static class Program
+var builder = WebApplication.CreateBuilder(args);
+
+var cadenaConexion = builder.Configuration.GetConnectionString("HotelManagerDB")
+    ?? throw new InvalidOperationException("Falta ConnectionStrings:HotelManagerDB en appsettings.json.");
+
+// ------------------------------------------------------------------ servicios
+
+builder.Services
+    .AddControllersWithViews(o =>
     {
-        public const string ConexionPorDefecto =
-            @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=HotelManagerDB;Integrated Security=True;Connect Timeout=60";
+        // Toda la gestion exige iniciar sesion; el catalogo publico usa [AllowAnonymous].
+        o.Filters.Add(new AutorizarAttribute());
+        o.Filters.Add<LayoutDataFilter>();
+    })
+    // Mismos nombres de propiedad que en C# (PascalCase), como esperaba site.js.
+    .AddJsonOptions(o => o.JsonSerializerOptions.PropertyNamingPolicy = null);
 
-        public static readonly IReadOnlyList<CuentaInicialDto> CuentasIniciales = new List<CuentaInicialDto>
-        {
-            new CuentaInicialDto { Usuario = "admin",          Clave = "Admin2026",     Rol = RolUsuario.Administrador,        Nombre = "Administrador del sistema" },
-            new CuentaInicialDto { Usuario = "recepcion",      Clave = "Recepcion2026", Rol = RolUsuario.Recepcionista,        Nombre = "Recepción" }
-        };
+// RNF-001: sesion con cookie cifrada (Data Protection), HttpOnly, 8 horas con renovacion deslizante.
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.Cookie.Name = ".HotelManager.Sesion";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        o.ExpireTimeSpan = TimeSpan.FromHours(8);
+        o.SlidingExpiration = true;
+        o.LoginPath = "/Cuenta/Login";
+        o.AccessDeniedPath = "/Cuenta/AccesoDenegado";
+    });
 
-        /// <summary>Mensaje del ultimo error al preparar la base de datos (null si todo fue bien).</summary>
-        public static string ErrorBaseDatos { get; private set; }
+builder.Services.AddHotelManager(builder.Configuration, builder.Environment.ContentRootPath); // casos de uso
+builder.Services.AddPersistenciaSql(cadenaConexion);                                        // EF Core + SQL Server
+builder.Services.AddScoped<SolicitudesPendientes>();
 
-        public static void Iniciar()
-        {
-            PrepararBaseDatos();
+var app = builder.Build();
 
-            AreaRegistration.RegisterAllAreas();
-            GlobalFilters.Filters.Add(new HandleErrorAttribute());
-            GlobalFilters.Filters.Add(new LayoutDataFilter());
-            // Toda la gestion exige iniciar sesion; el catalogo publico usa [AllowAnonymous].
-            GlobalFilters.Filters.Add(new AutorizarAttribute());
-            RouteConfig.RegisterRoutes(RouteTable.Routes);
+// ------------------------------------------------------------------ base de datos y cuentas iniciales
 
-            var proveedor = ConfigurarServicios();
-            DependencyResolver.SetResolver(new ServiceProviderDependencyResolver(proveedor));
+try
+{
+    foreach (var accion in await ConfiguracionPersistencia.InicializarBaseDatosAsync(cadenaConexion))
+        app.Logger.LogInformation("HotelManagerDB: {Accion}", accion);
 
-            if (ErrorBaseDatos == null)
-                CrearCuentasIniciales(proveedor);
-        }
+    await using var scope = app.Services.CreateAsyncScope();
+    var usuarios = scope.ServiceProvider.GetRequiredService<IUsuarioService>();
+    foreach (var creado in await usuarios.CrearUsuariosInicialesAsync(CuentasIniciales.Todas))
+        app.Logger.LogInformation("Usuario inicial creado: {Usuario}", creado);
+}
+catch (Exception ex)
+{
+    // La aplicacion arranca igual y la pagina de error muestra el motivo.
+    EstadoAplicacion.ErrorBaseDatos = ex.Message;
+    app.Logger.LogError(ex, "No se pudo preparar HotelManagerDB");
+}
 
-        private static void PrepararBaseDatos()
-        {
-            try
-            {
-                foreach (var accion in ConfiguracionPersistencia.InicializarBaseDatos())
-                    Trace.TraceInformation("HotelManagerDB: " + accion);
-            }
-            catch (Exception ex)
-            {
-                ErrorBaseDatos = ex.Message;
-                Trace.TraceError("No se pudo preparar HotelManagerDB: " + ex);
-            }
-        }
+// ------------------------------------------------------------------ canal de peticiones
 
-        /// <summary>Repositorios + servicios de negocio + controladores.</summary>
-        private static IServiceProvider ConfigurarServicios()
-        {
-            var services = new ServiceCollection();
-            services.AddHotelManager();     // casos de uso (solo conocen los puertos del dominio)
-            services.AddPersistenciaSql();  // adaptador SQL Server que implementa esos puertos
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
 
-            var controladores = typeof(Program).Assembly.GetTypes()
-                .Where(t => typeof(IController).IsAssignableFrom(t) && !t.IsAbstract);
-            foreach (var controlador in controladores)
-                services.AddTransient(controlador);
+var cultura = new CultureInfo("es-DO");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(cultura),
+    SupportedCultures = [cultura],
+    SupportedUICultures = [cultura]
+});
 
-            return services.BuildServiceProvider();
-        }
+app.UseStaticFiles();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
-        private static void CrearCuentasIniciales(IServiceProvider proveedor)
-        {
-            try
-            {
-                using (var scope = proveedor.CreateScope())
-                {
-                    var usuarios = scope.ServiceProvider.GetRequiredService<IUsuarioService>();
-                    foreach (var creado in usuarios.CrearUsuariosIniciales(CuentasIniciales))
-                        Trace.TraceInformation("Usuario inicial creado: " + creado);
-                }
-            }
-            catch (Exception ex)
-            {
-                Trace.TraceError("No se pudieron crear los usuarios iniciales: " + ex);
-            }
-        }
-    }
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+
+await app.RunAsync();
+
+/// <summary>Cuentas que se crean al arrancar si no existen (deben cambiar la clave en el primer ingreso).</summary>
+internal static class CuentasIniciales
+{
+    public static readonly IReadOnlyList<CuentaInicialDto> Todas =
+    [
+        new() { Usuario = "admin", Clave = "Admin2026", Rol = RolUsuario.Administrador, Nombre = "Administrador del sistema" },
+        new() { Usuario = "recepcion", Clave = "Recepcion2026", Rol = RolUsuario.Recepcionista, Nombre = "Recepción" }
+    ];
 }

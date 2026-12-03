@@ -14,7 +14,11 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:8.0-nanoserver-1809 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+COPY ["Directory.Build.props", "./"]
 COPY ["HotelManager.API/HotelManager.API.csproj", "HotelManager.API/"]
+COPY ["HotelManager.Business/HotelManager.Business.csproj", "HotelManager.Business/"]
+COPY ["HotelManager.Data/HotelManager.Data.csproj", "HotelManager.Data/"]
+COPY ["HotelManager.Domain/HotelManager.Domain.csproj", "HotelManager.Domain/"]
 RUN dotnet restore "./HotelManager.API/HotelManager.API.csproj"
 COPY . .
 WORKDIR "/src/HotelManager.API"

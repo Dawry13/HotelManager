@@ -5,7 +5,7 @@
     Func<string, int> c = e => conteos.ContainsKey(e) ? conteos[e] : 0;
     string estado = ViewBag.Estado;
     string tipo = ViewBag.Tipo;
-    var urlActual = Request.RawUrl;
+    var urlActual = Context.Request.UrlActual();
     var culture = new System.Globalization.CultureInfo("es-DO");
 }
 <div class="hm-page-head">
@@ -70,7 +70,7 @@ else
             <option value="">Todos</option>
             @foreach (var t in new[] { "Confirmacion", "Modificacion", "Cancelacion" })
             {
-                <option value="@t" @(tipo == t ? "selected" : "")>@t</option>
+                <option value="@t" selected="@(tipo == t)">@t</option>
             }
         </select>
     </div>
@@ -115,7 +115,7 @@ else
                                         <input type="hidden" name="returnUrl" value="@urlActual" />
                                         <button class="btn btn-sm btn-primary" title="Enviar el correo ahora"><i class="bi bi-send"></i> Enviar</button>
                                     }
-                                    @using (Html.BeginForm("MarcarFallida", "Notificaciones", new { id = n.IdNotificacion }, FormMethod.Post, new { @class = "d-flex gap-1" }))
+                                    @using (Html.BeginForm("MarcarFallida", "Notificaciones", new { id = n.IdNotificacion }, FormMethod.Post, null, new { @class = "d-flex gap-1" }))
                                     {
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="returnUrl" value="@urlActual" />

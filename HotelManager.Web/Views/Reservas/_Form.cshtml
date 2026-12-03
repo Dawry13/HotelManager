@@ -4,7 +4,7 @@
     var habitaciones = (List<SelectListItem>)ViewBag.Habitaciones;
     var huespedes = (List<SelectListItem>)ViewBag.Huespedes;
     var hoyIso = DateTime.Today.ToString("yyyy-MM-dd");
-    var urlRegreso = Request.RawUrl;
+    var urlRegreso = Context.Request.UrlActual();
 }
 <div class="row g-4">
     <div class="col-lg-8">

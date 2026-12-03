@@ -78,7 +78,7 @@
         {
             <div class="hm-card hm-card-body mt-4">
                 <div class="hm-form-section">Restablecer contraseña</div>
-                @using (Html.BeginForm("RestablecerClave", "Usuarios", new { id = Model.IdUsuario }, FormMethod.Post, new { @class = "d-flex gap-2 flex-wrap align-items-start" }))
+                @using (Html.BeginForm("RestablecerClave", "Usuarios", new { id = Model.IdUsuario }, FormMethod.Post, null, new { @class = "d-flex gap-2 flex-wrap align-items-start" }))
                 {
                     @Html.AntiForgeryToken()
                     <input type="password" name="claveTemporal" class="form-control" style="max-width:280px" placeholder="Nueva contraseña temporal" autocomplete="new-password" required minlength="8" />

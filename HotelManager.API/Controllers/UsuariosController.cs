@@ -15,58 +15,58 @@ public class UsuariosController : ControllerBase
 
     /// <summary>Valida usuario y clave. (Pendiente: emitir token JWT.)</summary>
     [HttpPost("autenticar")]
-    public ActionResult<UsuarioDto> Autenticar(LoginRequest request)
-        => Ok(_usuarios.Autenticar(request.NombreUsuario, request.Clave));
+    public async Task<ActionResult<UsuarioDto>> Autenticar(LoginRequest request)
+        => Ok(await _usuarios.AutenticarAsync(request.NombreUsuario, request.Clave));
 
     /// <summary>Un huesped crea su propia cuenta.</summary>
     [HttpPost("registro-huesped")]
-    public ActionResult<UsuarioDto> RegistrarHuesped(RegistrarHuespedRequest request)
+    public async Task<ActionResult<UsuarioDto>> RegistrarHuesped(RegistrarHuespedRequest request)
     {
-        var creado = _usuarios.RegistrarHuesped(request.Huesped, request.NombreUsuario, request.Clave);
+        var creado = await _usuarios.RegistrarHuespedAsync(request.Huesped, request.NombreUsuario, request.Clave);
         return CreatedAtAction(nameof(Obtener), new { id = creado.IdUsuario }, creado);
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<UsuarioDto>> Listar() => Ok(_usuarios.Listar());
+    public async Task<ActionResult<IEnumerable<UsuarioDto>>> Listar() => Ok(await _usuarios.ListarAsync());
 
     [HttpGet("{id:int}")]
-    public ActionResult<UsuarioDto> Obtener(int id) => Ok(_usuarios.ObtenerPorId(id));
+    public async Task<ActionResult<UsuarioDto>> Obtener(int id) => Ok(await _usuarios.ObtenerPorIdAsync(id));
 
     [HttpPost]
-    public ActionResult<UsuarioDto> Crear(CrearUsuarioRequest request)
+    public async Task<ActionResult<UsuarioDto>> Crear(CrearUsuarioRequest request)
     {
-        var creado = _usuarios.Crear(request.Usuario, request.ClaveInicial);
+        var creado = await _usuarios.CrearAsync(request.Usuario, request.ClaveInicial);
         return CreatedAtAction(nameof(Obtener), new { id = creado.IdUsuario }, creado);
     }
 
     [HttpPut("{id:int}")]
-    public ActionResult<UsuarioDto> Actualizar(int id, ActualizarUsuarioRequest request)
+    public async Task<ActionResult<UsuarioDto>> Actualizar(int id, ActualizarUsuarioRequest request)
     {
         request.Usuario.IdUsuario = id;
-        return Ok(_usuarios.Actualizar(request.Usuario, request.IdUsuarioActual));
+        return Ok(await _usuarios.ActualizarAsync(request.Usuario, request.IdUsuarioActual));
     }
 
     [HttpPost("{id:int}/activar")]
-    public IActionResult Activar(int id) { _usuarios.Activar(id); return NoContent(); }
+    public async Task<IActionResult> Activar(int id) { await _usuarios.ActivarAsync(id); return NoContent(); }
 
     [HttpPost("{id:int}/desactivar")]
-    public IActionResult Desactivar(int id, [FromQuery] int idUsuarioActual)
+    public async Task<IActionResult> Desactivar(int id, [FromQuery] int idUsuarioActual)
     {
-        _usuarios.Desactivar(id, idUsuarioActual);
+        await _usuarios.DesactivarAsync(id, idUsuarioActual);
         return NoContent();
     }
 
     [HttpPost("{id:int}/restablecer-clave")]
-    public IActionResult RestablecerClave(int id, ClaveTemporalRequest request)
+    public async Task<IActionResult> RestablecerClave(int id, ClaveTemporalRequest request)
     {
-        _usuarios.RestablecerClave(id, request.ClaveTemporal);
+        await _usuarios.RestablecerClaveAsync(id, request.ClaveTemporal);
         return NoContent();
     }
 
     [HttpPost("{id:int}/cambiar-clave")]
-    public IActionResult CambiarClave(int id, CambiarClaveRequest request)
+    public async Task<IActionResult> CambiarClave(int id, CambiarClaveRequest request)
     {
-        _usuarios.CambiarClave(id, request.ClaveActual, request.ClaveNueva);
+        await _usuarios.CambiarClaveAsync(id, request.ClaveActual, request.ClaveNueva);
         return NoContent();
     }
 }

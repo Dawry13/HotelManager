@@ -33,7 +33,7 @@
             <option value="">Todas</option>
             @foreach (var a in acciones)
             {
-                <option value="@a" @(accion == a ? "selected" : "")>@TextoHelper.Titulo(a.Replace("_", " "))</option>
+                <option value="@a" selected="@(accion == a)">@TextoHelper.Titulo(a.Replace("_", " "))</option>
             }
         </select>
     </div>

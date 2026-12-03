@@ -1,10 +1,10 @@
-using System.Collections.Generic;
 using HotelManager.Domain.Entities;
 
-namespace HotelManager.Domain.Repositorios
+namespace HotelManager.Domain.Repositorios;
+
+/// <summary>Historial de auditoria de reservas: solo lectura (lo escribe el repositorio de reservas).</summary>
+public interface IHistorialReservaRepository
 {
-    public interface IHistorialReservaRepository : IBaseRepository<HistorialReserva>
-    {
-        IEnumerable<HistorialReserva> GetByReserva(int idReserva);
-    }
+    Task<IReadOnlyList<HistorialReserva>> GetByReservaAsync(int idReserva);
+    Task<IReadOnlyList<HistorialReserva>> GetEntreAsync(DateTime? desde, DateTime? hasta);
 }

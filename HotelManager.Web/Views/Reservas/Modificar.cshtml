@@ -8,5 +8,5 @@
     ViewData["Titulo"] = "Modificar reserva #" + Model.IdReserva;
     ViewData["Subtitulo"] = "Cambie fechas, habitación o cantidad de huéspedes; el costo se recalcula.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

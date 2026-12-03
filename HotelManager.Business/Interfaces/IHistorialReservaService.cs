@@ -2,11 +2,10 @@
 using System.Collections.Generic;
 using HotelManager.Business.Dtos;
 
-namespace HotelManager.Business.Interfaces
+namespace HotelManager.Business.Interfaces;
+
+public interface IHistorialReservaService
 {
-    public interface IHistorialReservaService
-    {
-        IEnumerable<HistorialReservaDto> ConsultarPorReserva(int idReserva);
-        IEnumerable<HistorialReservaDto> Consultar(DateTime? desde, DateTime? hasta);
-    }
+    Task<IEnumerable<HistorialReservaDto>> ConsultarPorReservaAsync(int idReserva);
+    Task<IEnumerable<HistorialReservaDto>> ConsultarAsync(DateTime? desde, DateTime? hasta);
 }

@@ -8,5 +8,5 @@
     ViewData["Titulo"] = "Nuevo tipo de habitación";
     ViewData["Subtitulo"] = "Agregue un tipo al catálogo.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

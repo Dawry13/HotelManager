@@ -8,5 +8,5 @@
     ViewData["Titulo"] = "Nueva tarifa";
     ViewData["Subtitulo"] = "Defina un valor por noche para una temporada.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

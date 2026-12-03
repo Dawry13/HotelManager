@@ -1,12 +1,11 @@
 ﻿
 
-namespace HotelManager.Domain.Enums
+namespace HotelManager.Domain.Enums;
+
+public enum EstadoHabitacion
 {
-    public enum EstadoHabitacion
-    {
-        Disponible = 1,
-        Mantenimiento = 2,
-        FueraDeServicio = 3,
-        Inactiva = 4
-    }
+    Disponible = 1,
+    Mantenimiento = 2,
+    FueraDeServicio = 3,
+    Inactiva = 4
 }

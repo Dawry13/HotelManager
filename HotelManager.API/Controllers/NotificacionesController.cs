@@ -14,10 +14,10 @@ public class NotificacionesController : ControllerBase
     public NotificacionesController(INotificacionService notificaciones) => _notificaciones = notificaciones;
 
     [HttpGet]
-    public ActionResult<IEnumerable<NotificacionDto>> Listar() => Ok(_notificaciones.Listar());
+    public async Task<ActionResult<IEnumerable<NotificacionDto>>> Listar() => Ok(await _notificaciones.ListarAsync());
 
     [HttpGet("pendientes/cantidad")]
-    public ActionResult<object> ContarPendientes() => Ok(new { pendientes = _notificaciones.ContarPendientes() });
+    public async Task<ActionResult<object>> ContarPendientes() => Ok(new { pendientes = (await _notificaciones.ContarPendientesAsync()) });
 
     /// <summary>Como esta configurado el envio de correos (SMTP o carpeta de prueba).</summary>
     [HttpGet("configuracion")]
@@ -26,22 +26,22 @@ public class NotificacionesController : ControllerBase
 
     /// <summary>Genera la notificacion de una reserva y envia el correo al huesped.</summary>
     [HttpPost]
-    public ActionResult<object> Notificar(NotificarRequest request)
-        => Ok(new { idNotificacion = _notificaciones.Notificar(request.IdReserva, request.Tipo) });
+    public async Task<ActionResult<object>> Notificar(NotificarRequest request)
+        => Ok(new { idNotificacion = (await _notificaciones.NotificarAsync(request.IdReserva, request.Tipo)) });
 
     [HttpPost("{id:int}/enviar")]
-    public ActionResult<object> Enviar(int id) => Ok(new { enviada = _notificaciones.Enviar(id) });
+    public async Task<ActionResult<object>> Enviar(int id) => Ok(new { enviada = (await _notificaciones.EnviarAsync(id)) });
 
     [HttpPost("{id:int}/reintentar")]
-    public IActionResult Reintentar(int id) { _notificaciones.Reintentar(id); return NoContent(); }
+    public async Task<IActionResult> Reintentar(int id) { await _notificaciones.ReintentarAsync(id); return NoContent(); }
 
     [HttpPost("pendientes/enviar")]
-    public ActionResult<object> EnviarPendientes() => Ok(new { enviadas = _notificaciones.EnviarPendientes() });
+    public async Task<ActionResult<object>> EnviarPendientes() => Ok(new { enviadas = (await _notificaciones.EnviarPendientesAsync()) });
 
     [HttpPut("{id:int}/resultado")]
-    public IActionResult RegistrarResultado(int id, RegistrarResultadoNotificacionRequest request)
+    public async Task<IActionResult> RegistrarResultado(int id, RegistrarResultadoNotificacionRequest request)
     {
-        _notificaciones.RegistrarResultado(id, request.Enviada, request.DetalleError);
+        await _notificaciones.RegistrarResultadoAsync(id, request.Enviada, request.DetalleError);
         return NoContent();
     }
 }

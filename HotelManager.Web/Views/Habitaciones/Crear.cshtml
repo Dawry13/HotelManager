@@ -8,5 +8,5 @@
     ViewData["Titulo"] = "Nueva habitación";
     ViewData["Subtitulo"] = "Registre una habitación en un piso activo.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

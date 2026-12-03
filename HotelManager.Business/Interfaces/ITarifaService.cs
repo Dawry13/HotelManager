@@ -2,20 +2,19 @@
 using System.Collections.Generic;
 using HotelManager.Business.Dtos;
 
-namespace HotelManager.Business.Interfaces
+namespace HotelManager.Business.Interfaces;
+
+public interface ITarifaService
 {
-    public interface ITarifaService
-    {
-        decimal ObtenerTarifaAplicable(int idHabitacion, DateTime fecha);
+    Task<decimal> ObtenerTarifaAplicableAsync(int idHabitacion, DateTime fecha);
 
-        decimal CalcularCostoTotal(int idHabitacion, DateTime entrada, DateTime salida);
+    Task<decimal> CalcularCostoTotalAsync(int idHabitacion, DateTime entrada, DateTime salida);
 
-        // Mantenimiento de tarifas por vigencia
-        IEnumerable<TarifaDto> Listar();
-        IEnumerable<TarifaDto> ListarPorHabitacion(int idHabitacion);
-        TarifaDto ObtenerPorId(int idTarifa);
-        TarifaDto Crear(TarifaDto dto);
-        TarifaDto Actualizar(TarifaDto dto);
-        void Eliminar(int idTarifa);
-    }
+    // Mantenimiento de tarifas por vigencia
+    Task<IEnumerable<TarifaDto>> ListarAsync();
+    Task<IEnumerable<TarifaDto>> ListarPorHabitacionAsync(int idHabitacion);
+    Task<TarifaDto> ObtenerPorIdAsync(int idTarifa);
+    Task<TarifaDto> CrearAsync(TarifaDto dto);
+    Task<TarifaDto> ActualizarAsync(TarifaDto dto);
+    Task EliminarAsync(int idTarifa);
 }

@@ -14,8 +14,8 @@ public class DisponibilidadController : ControllerBase
 
     /// <summary>Habitaciones libres para las fechas y cantidad de huespedes indicadas.</summary>
     [HttpGet]
-    public ActionResult<IEnumerable<HabitacionDisponibleDto>> Consultar([FromQuery] DisponibilidadRequestDto request)
-        => Ok(_disponibilidad.Consultar(request));
+    public async Task<ActionResult<IEnumerable<HabitacionDisponibleDto>>> Consultar([FromQuery] DisponibilidadRequestDto request)
+        => Ok(await _disponibilidad.ConsultarAsync(request));
 }
 
 [ApiController]
@@ -27,8 +27,8 @@ public class HistorialReservasController : ControllerBase
     public HistorialReservasController(IHistorialReservaService historial) => _historial = historial;
 
     [HttpGet]
-    public ActionResult<IEnumerable<HistorialReservaDto>> Consultar([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta)
-        => Ok(_historial.Consultar(desde, hasta));
+    public async Task<ActionResult<IEnumerable<HistorialReservaDto>>> Consultar([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta)
+        => Ok(await _historial.ConsultarAsync(desde, hasta));
 }
 
 [ApiController]
@@ -41,6 +41,6 @@ public class ReportesController : ControllerBase
 
     /// <summary>Ocupacion, ingresos y reservas entre dos fechas (inclusive).</summary>
     [HttpGet("general")]
-    public ActionResult<ReporteGeneralDto> General([FromQuery] DateTime desde, [FromQuery] DateTime hasta, [FromQuery] int? idHotel)
-        => Ok(_reportes.Generar(desde, hasta, idHotel));
+    public async Task<ActionResult<ReporteGeneralDto>> General([FromQuery] DateTime desde, [FromQuery] DateTime hasta, [FromQuery] int? idHotel)
+        => Ok(await _reportes.GenerarAsync(desde, hasta, idHotel));
 }

@@ -13,31 +13,31 @@ public class TiposHabitacionController : ControllerBase
     public TiposHabitacionController(ITipoHabitacionService servicio) => _servicio = servicio;
 
     [HttpGet]
-    public ActionResult<IEnumerable<TipoHabitacionDto>> Listar() => Ok(_servicio.Listar());
+    public async Task<ActionResult<IEnumerable<TipoHabitacionDto>>> Listar() => Ok(await _servicio.ListarAsync());
 
     [HttpGet("{id:int}")]
-    public ActionResult<TipoHabitacionDto> Obtener(int id) => Ok(_servicio.ObtenerPorId(id));
+    public async Task<ActionResult<TipoHabitacionDto>> Obtener(int id) => Ok(await _servicio.ObtenerPorIdAsync(id));
 
     [HttpPost]
-    public ActionResult<TipoHabitacionDto> Crear(TipoHabitacionDto dto)
+    public async Task<ActionResult<TipoHabitacionDto>> Crear(TipoHabitacionDto dto)
     {
-        var creado = _servicio.Crear(dto);
+        var creado = await _servicio.CrearAsync(dto);
         return CreatedAtAction(nameof(Obtener), new { id = creado.IdTipoHabitacion }, creado);
     }
 
     [HttpPut("{id:int}")]
-    public ActionResult<TipoHabitacionDto> Actualizar(int id, TipoHabitacionDto dto)
+    public async Task<ActionResult<TipoHabitacionDto>> Actualizar(int id, TipoHabitacionDto dto)
     {
         dto.IdTipoHabitacion = id;
-        return Ok(_servicio.Actualizar(dto));
+        return Ok(await _servicio.ActualizarAsync(dto));
     }
 
     [HttpPost("{id:int}/activar")]
-    public IActionResult Activar(int id) { _servicio.Activar(id); return NoContent(); }
+    public async Task<IActionResult> Activar(int id) { await _servicio.ActivarAsync(id); return NoContent(); }
 
     [HttpPost("{id:int}/desactivar")]
-    public IActionResult Desactivar(int id) { _servicio.Desactivar(id); return NoContent(); }
+    public async Task<IActionResult> Desactivar(int id) { await _servicio.DesactivarAsync(id); return NoContent(); }
 
     [HttpDelete("{id:int}")]
-    public IActionResult Eliminar(int id) { _servicio.Eliminar(id); return NoContent(); }
+    public async Task<IActionResult> Eliminar(int id) { await _servicio.EliminarAsync(id); return NoContent(); }
 }

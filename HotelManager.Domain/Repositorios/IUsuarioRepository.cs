@@ -1,14 +1,13 @@
-﻿using HotelManager.Domain.Entities;
+using HotelManager.Domain.Entities;
 
-namespace HotelManager.Domain.Repositorios
+namespace HotelManager.Domain.Repositorios;
+
+public interface IUsuarioRepository : IBaseRepository<Usuario>
 {
-    public interface IUsuarioRepository : IBaseRepository<Usuario>
-    {
-        Usuario GetByNombreUsuario(string nombreUsuario);
-        Usuario GetByHuesped(int idHuesped);
-        bool ExisteNombreUsuario(string nombreUsuario, int? excluirIdUsuario = null);
-        int ContarAdministradoresActivos(int? excluirIdUsuario = null);
-        void RegistrarAcceso(int idUsuario);
-        void CambiarClave(int idUsuario, string claveHash, bool debeCambiarClave);
-    }
+    Task<Usuario> GetByNombreUsuarioAsync(string nombreUsuario);
+    Task<Usuario> GetByHuespedAsync(int idHuesped);
+    Task<bool> ExisteNombreUsuarioAsync(string nombreUsuario, int? excluirIdUsuario = null);
+    Task<int> ContarAdministradoresActivosAsync(int? excluirIdUsuario = null);
+    Task RegistrarAccesoAsync(int idUsuario);
+    Task CambiarClaveAsync(int idUsuario, string claveHash, bool debeCambiarClave);
 }

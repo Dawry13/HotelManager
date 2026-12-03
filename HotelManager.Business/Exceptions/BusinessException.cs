@@ -1,10 +1,9 @@
 ﻿using System;
 
-namespace HotelManager.Business.Exceptions
+namespace HotelManager.Business.Exceptions;
+
+
+public class BusinessException : Exception
 {
-   
-    public class BusinessException : Exception
-    {
-        public BusinessException(string message) : base(message) { }
-    }
+    public BusinessException(string message) : base(message) { }
 }

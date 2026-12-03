@@ -8,5 +8,5 @@
     ViewData["Titulo"] = "Editar hotel";
     ViewData["Subtitulo"] = "Actualice los datos del establecimiento.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

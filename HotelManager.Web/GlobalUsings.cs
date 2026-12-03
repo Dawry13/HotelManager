@@ -1,0 +1,9 @@
+global using HotelManager.Business.Dtos;
+global using HotelManager.Business.Exceptions;
+global using HotelManager.Business.Interfaces;
+global using HotelManager.Web.Helpers;
+global using HotelManager.Web.Infrastructure;
+global using HotelManager.Web.Models;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.Mvc.Rendering;

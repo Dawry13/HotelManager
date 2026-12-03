@@ -7,5 +7,5 @@
     ViewData["Titulo"] = "Nuevo usuario";
     ViewData["Subtitulo"] = "Cree una cuenta y asigne el rol del actor.";
 }
-@Html.Partial("_FormPage")
-@Html.Partial("_Form", Model)
+@await Html.PartialAsync("_FormPage")
+@await Html.PartialAsync("_Form", Model)

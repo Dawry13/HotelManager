@@ -1,111 +1,66 @@
-﻿using System;
-using System.Security.Principal;
-using System.Text;
-using System.Web;
-using System.Web.Security;
-using HotelManager.Business.Dtos;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Roles = HotelManager.Business.Seguridad.Roles;
 
-namespace HotelManager.Web.Infrastructure
+namespace HotelManager.Web.Infrastructure;
+
+/// <summary>Datos del usuario autenticado (RNF-001), leidos de los claims de la cookie de sesion.</summary>
+public sealed record UsuarioIdentidad(string Name, int IdUsuario, int? IdHuesped, string Nombre, string Rol, bool DebeCambiarClave)
 {
-    /// <summary>Identidad del usuario autenticado (RNF-001).</summary>
-    public class UsuarioIdentidad : GenericIdentity
-    {
-        public int IdUsuario { get; private set; }
-        public int? IdHuesped { get; private set; }
-        public string Nombre { get; private set; }
-        public string Rol { get; private set; }
-        public bool DebeCambiarClave { get; private set; }
+    private const string ClaimIdHuesped = "hm:id_huesped";
+    private const string ClaimNombre = "hm:nombre";
+    private const string ClaimDebeCambiar = "hm:debe_cambiar_clave";
 
-        public UsuarioIdentidad(string nombreUsuario, int idUsuario, int? idHuesped, string nombre, string rol, bool debeCambiarClave)
-            : base(nombreUsuario, "HotelManager")
-        {
-            IdUsuario = idUsuario;
-            IdHuesped = idHuesped;
-            Nombre = nombre;
-            Rol = rol;
-            DebeCambiarClave = debeCambiarClave;
-        }
+    /// <summary>Usuario de la peticion, o null si no inicio sesion.</summary>
+    public static UsuarioIdentidad De(ClaimsPrincipal usuario)
+    {
+        if (usuario?.Identity?.IsAuthenticated != true) return null;
+
+        var idHuesped = usuario.FindFirstValue(ClaimIdHuesped);
+        return new UsuarioIdentidad(
+            usuario.Identity.Name,
+            int.Parse(usuario.FindFirstValue(ClaimTypes.NameIdentifier) ?? "0"),
+            string.IsNullOrEmpty(idHuesped) ? null : int.Parse(idHuesped),
+            usuario.FindFirstValue(ClaimNombre),
+            usuario.FindFirstValue(ClaimTypes.Role),
+            usuario.FindFirstValue(ClaimDebeCambiar) == "1");
     }
 
-    /// <summary>
-    /// Sesion basada en una cookie cifrada y firmada con MachineKey (no requiere configurar Web.config).
-    /// La cookie es HttpOnly, dura 8 horas y se renueva mientras el usuario la usa.
-    /// </summary>
-    public static class Autenticacion
+    internal ClaimsPrincipal ComoPrincipal()
     {
-        private const string NombreCookie = ".HotelManager.Sesion";
-        private const string Proposito = "HotelManager.Autenticacion.v1";
-        private static readonly TimeSpan Duracion = TimeSpan.FromHours(8);
-
-        public static void IniciarSesion(HttpContextBase contexto, UsuarioDto usuario)
+        var claims = new List<Claim>
         {
-            EscribirCookie(contexto.Response, contexto.Request, usuario.NombreUsuario, usuario.IdUsuario, usuario.IdHuesped,
-                usuario.Nombre, Roles.Nombre(usuario.Rol), usuario.DebeCambiarClave);
-        }
+            new(ClaimTypes.Name, Name),
+            new(ClaimTypes.NameIdentifier, IdUsuario.ToString()),
+            new(ClaimTypes.Role, Rol),
+            new(ClaimNombre, Nombre ?? string.Empty),
+            new(ClaimDebeCambiar, DebeCambiarClave ? "1" : "0")
+        };
+        if (IdHuesped.HasValue) claims.Add(new Claim(ClaimIdHuesped, IdHuesped.Value.ToString()));
 
-        /// <summary>Actualiza la cookie (por ejemplo, despues de cambiar la clave).</summary>
-        public static void Renovar(HttpContextBase contexto, UsuarioIdentidad id, bool debeCambiarClave)
-        {
-            EscribirCookie(contexto.Response, contexto.Request, id.Name, id.IdUsuario, id.IdHuesped, id.Nombre, id.Rol, debeCambiarClave);
-        }
-
-        public static void CerrarSesion(HttpContextBase contexto)
-        {
-            contexto.Response.Cookies.Add(new HttpCookie(NombreCookie, string.Empty)
-            {
-                Expires = DateTime.UtcNow.AddDays(-1),
-                HttpOnly = true,
-                Path = "/"
-            });
-        }
-
-        /// <summary>Se llama en cada peticion (Application_PostAuthenticateRequest) para cargar el usuario.</summary>
-        public static void CargarUsuario(HttpContext contexto)
-        {
-            var cookie = contexto.Request.Cookies[NombreCookie];
-            if (cookie == null || string.IsNullOrEmpty(cookie.Value)) return;
-
-            try
-            {
-                var bytes = MachineKey.Unprotect(Convert.FromBase64String(cookie.Value), Proposito);
-                if (bytes == null) return;
-
-                // version|nombreUsuario|idUsuario|idHuesped|rol|debeCambiar|expiraUtcTicks|nombre
-                var p = Encoding.UTF8.GetString(bytes).Split(new[] { '|' }, 8);
-                if (p.Length != 8 || p[0] != "1") return;
-
-                var expira = new DateTime(long.Parse(p[6]), DateTimeKind.Utc);
-                if (expira < DateTime.UtcNow) return;
-
-                var identidad = new UsuarioIdentidad(p[1], int.Parse(p[2]),
-                    string.IsNullOrEmpty(p[3]) ? (int?)null : int.Parse(p[3]), p[7], p[4], p[5] == "1");
-                contexto.User = new GenericPrincipal(identidad, new[] { identidad.Rol });
-
-                // Expiracion deslizante: si paso mas de la mitad, se emite de nuevo.
-                if (expira - DateTime.UtcNow < TimeSpan.FromTicks(Duracion.Ticks / 2))
-                    EscribirCookie(new HttpResponseWrapper(contexto.Response), new HttpRequestWrapper(contexto.Request),
-                        identidad.Name, identidad.IdUsuario, identidad.IdHuesped, identidad.Nombre, identidad.Rol, identidad.DebeCambiarClave);
-            }
-            catch (Exception)
-            {
-                // Cookie alterada, vieja o de otra maquina: se ignora y el usuario debe iniciar sesion.
-            }
-        }
-
-        private static void EscribirCookie(HttpResponseBase response, HttpRequestBase request, string nombreUsuario, int idUsuario,
-                                           int? idHuesped, string nombre, string rol, bool debeCambiarClave)
-        {
-            var datos = string.Join("|", "1", nombreUsuario, idUsuario.ToString(), idHuesped.HasValue ? idHuesped.Value.ToString() : "",
-                rol, debeCambiarClave ? "1" : "0", DateTime.UtcNow.Add(Duracion).Ticks.ToString(), nombre ?? "");
-            var protegido = MachineKey.Protect(Encoding.UTF8.GetBytes(datos), Proposito);
-
-            response.Cookies.Add(new HttpCookie(NombreCookie, Convert.ToBase64String(protegido))
-            {
-                HttpOnly = true,
-                Secure = request.IsSecureConnection,
-                Path = "/"
-            });
-        }
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
     }
+}
+
+/// <summary>
+/// Inicio y cierre de sesion con la autenticacion por cookies de ASP.NET Core.
+/// La cookie va cifrada y firmada con Data Protection, es HttpOnly, dura 8 horas y se renueva
+/// mientras el usuario la usa (configurado en Program.cs).
+/// </summary>
+public static class Autenticacion
+{
+    public static Task IniciarSesionAsync(HttpContext contexto, UsuarioDto usuario)
+        => Emitir(contexto, new UsuarioIdentidad(usuario.NombreUsuario, usuario.IdUsuario, usuario.IdHuesped,
+            usuario.Nombre, Roles.Nombre(usuario.Rol), usuario.DebeCambiarClave));
+
+    /// <summary>Actualiza la cookie (por ejemplo, despues de cambiar la clave).</summary>
+    public static Task RenovarAsync(HttpContext contexto, UsuarioIdentidad id, bool debeCambiarClave)
+        => Emitir(contexto, id with { DebeCambiarClave = debeCambiarClave });
+
+    public static Task CerrarSesionAsync(HttpContext contexto)
+        => contexto.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+    private static Task Emitir(HttpContext contexto, UsuarioIdentidad id)
+        => contexto.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, id.ComoPrincipal());
 }
